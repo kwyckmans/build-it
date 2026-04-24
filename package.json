@@ -3,7 +3,8 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
-    "dev": "bun run src/server/index.ts",
+    "dev": "bun build --watch src/client/index.tsx --outdir public/assets --target browser & bun run src/server/index.ts",
+    "build": "bun build src/client/index.tsx --outdir public/assets --target browser",
     "test": "bun test"
   },
   "dependencies": {

@@ -5,6 +5,107 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Huisplanner</title>
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@picocss/pico@2/css/pico.min.css" />
+    <style>
+      :root {
+        --priority-kritiek: #d93a3a;
+        --priority-hoog: #e58a00;
+        --priority-middel: #2d6cdf;
+        --priority-laag: #6b8a6a;
+      }
+
+      nav ul { display: flex; gap: 1.5rem; list-style: none; padding: 0; margin: 0; }
+      nav ul li { margin: 0; }
+
+      .tijdlijn { padding-top: 1rem; }
+
+      .year-block { margin-bottom: 2.5rem; }
+
+      .year-header {
+        display: flex;
+        align-items: baseline;
+        gap: 1rem;
+        margin-bottom: 1rem;
+        border-bottom: 1px solid var(--pico-muted-border-color);
+        padding-bottom: 0.5rem;
+      }
+      .year-header h2 { margin: 0; display: flex; align-items: center; gap: 0.5rem; }
+      .year-cost { font-size: 0.9em; }
+      .span-warning--amber { color: var(--priority-hoog); font-size: 0.85em; }
+      .span-warning--red { color: var(--priority-kritiek); font-size: 0.85em; }
+
+      .task-list {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+        gap: 0.75rem;
+      }
+
+      .task-card {
+        position: relative;
+        padding: 0.75rem 0.75rem 0.75rem 1rem;
+        border-radius: var(--pico-border-radius);
+        border: 1px solid var(--pico-muted-border-color);
+        border-left: 3px solid transparent;
+        background: var(--pico-card-background-color);
+      }
+      .task-card[style*="--card-accent"] { border-left-color: var(--card-accent); }
+      .task-card--idea {
+        opacity: 0.38;
+        filter: grayscale(0.5);
+        border-style: dashed;
+        border-left-style: dashed;
+      }
+      .task-card--faded { opacity: 0.55; }
+
+      .priority-dot {
+        position: absolute;
+        top: 0.6rem;
+        right: 0.6rem;
+        width: 9px;
+        height: 9px;
+        border-radius: 50%;
+        flex-shrink: 0;
+      }
+
+      .task-title { display: block; font-weight: bold; margin-bottom: 0.25rem; padding-right: 1.25rem; }
+
+      .task-description {
+        font-size: 0.85em;
+        margin: 0 0 0.35rem;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        opacity: 0.75;
+      }
+
+      .task-tags {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.25rem;
+        margin-bottom: 0.35rem;
+      }
+      .tag {
+        font-size: 0.75em;
+        padding: 0.1em 0.45em;
+        background: var(--pico-code-background-color, #f0f0f0);
+        border-radius: 3px;
+        white-space: nowrap;
+      }
+      .inflation-pct { color: var(--priority-hoog); font-weight: bold; }
+
+      .task-deps { font-size: 0.8em; margin-bottom: 0.35rem; opacity: 0.8; }
+      .dep-ref { display: block; }
+      .dep-ref--bold { font-weight: bold; }
+
+      .status-badge {
+        display: inline-block;
+        font-size: 0.72em;
+        padding: 0.15em 0.5em;
+        border-radius: 3px;
+        background: var(--pico-secondary-background, #e8e8e8);
+      }
+
+      .no-tasks { font-size: 0.9em; opacity: 0.6; font-style: italic; }
+    </style>
   </head>
   <body>
     <div id="app"></div>
