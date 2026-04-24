@@ -1,0 +1,6 @@
+data/app.json
+data/app.json.*
+public/assets/
+*.tmp
+node_modules/
+dist/

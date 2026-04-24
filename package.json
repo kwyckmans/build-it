@@ -1,0 +1,15 @@
+{
+  "name": "huisplanner",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "dev": "bun run src/server/index.ts",
+    "test": "bun test"
+  },
+  "dependencies": {
+    "preact": "^10.26.5"
+  },
+  "devDependencies": {
+    "@types/bun": "latest"
+  }
+}
