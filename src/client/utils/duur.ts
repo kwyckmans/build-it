@@ -1,3 +1,10 @@
+const UNIT_DAYS: Record<string, number> = {
+  dag: 1, dagen: 1,
+  week: 7, weken: 7,
+  maand: 30, maanden: 30,
+  uur: 1 / 8,
+};
+
 export function parseDuur(s: string | undefined): number {
   if (!s) return 0;
   const lower = s.trim().toLowerCase();
@@ -8,23 +15,15 @@ export function parseDuur(s: string | undefined): number {
   const rangeMatch = lower.match(/^(\d+)\s*[–-]\s*(\d+)\s+(dag|dagen|week|weken|maand|maanden|uur)$/);
   if (rangeMatch) {
     const avg = (parseInt(rangeMatch[1]!, 10) + parseInt(rangeMatch[2]!, 10)) / 2;
-    return avg * unitToDays(rangeMatch[3]!);
+    return avg * (UNIT_DAYS[rangeMatch[3]!] ?? 0);
   }
 
   // single: "3 maanden", "1 dag", "2 weken"
   const single = lower.match(/^(\d+)\s+(dag|dagen|week|weken|maand|maanden|uur)$/);
   if (single) {
-    return parseInt(single[1]!, 10) * unitToDays(single[2]!);
+    return parseInt(single[1]!, 10) * (UNIT_DAYS[single[2]!] ?? 0);
   }
 
-  return 0;
-}
-
-function unitToDays(unit: string): number {
-  if (unit === 'dag' || unit === 'dagen') return 1;
-  if (unit === 'uur') return 1 / 8;
-  if (unit === 'week' || unit === 'weken') return 7;
-  if (unit === 'maand' || unit === 'maanden') return 30;
   return 0;
 }
 
