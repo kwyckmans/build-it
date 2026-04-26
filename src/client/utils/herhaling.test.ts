@@ -89,4 +89,11 @@ describe('expandRecurring', () => {
     const occ = expandRecurring([task], history, settings).find(o => o.year === CY)!;
     expect(occ.status).not.toBe('gedaan');
   });
+
+  test('history entry with no taskId is not matched', () => {
+    const task = makeTask({ id: 'x' });
+    const history: HistoryEntry[] = [{ id: 'h1', title: 'Ongepland', completedAt: { jaar: CY } }];
+    const occ = expandRecurring([task], history, settings).find(o => o.year === CY)!;
+    expect(occ.status).not.toBe('gedaan');
+  });
 });

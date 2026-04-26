@@ -25,7 +25,7 @@ export function expandRecurring(
 
     for (let year = task.startYear; year <= lastYear; year += interval) {
       const completedEntry = history.find(
-        h => h.taskId === task.id && h.completedAt.jaar === year,
+        h => h.taskId !== undefined && h.taskId === task.id && h.completedAt.jaar === year,
       );
       let status: OccurrenceStatus;
       if (completedEntry) {
