@@ -56,9 +56,9 @@ export default function Tijdlijn() {
 
   useEffect(() => {
     Promise.all([
-      fetch('/api/tasks').then(r => r.json() as Promise<Task[]>),
-      fetch('/api/history').then(r => r.json() as Promise<HistoryEntry[]>),
-      fetch('/api/settings').then(r => r.json() as Promise<Settings>),
+      fetch('/api/tasks').then(r => r.ok ? r.json() as Promise<Task[]> : Promise.reject(new Error(r.statusText))),
+      fetch('/api/history').then(r => r.ok ? r.json() as Promise<HistoryEntry[]> : Promise.reject(new Error(r.statusText))),
+      fetch('/api/settings').then(r => r.ok ? r.json() as Promise<Settings> : Promise.reject(new Error(r.statusText))),
     ])
       .then(([t, h, s]) => { setTasks(t); setHistory(h); setSettings(s); })
       .catch(() => setError(ui.load_error))
