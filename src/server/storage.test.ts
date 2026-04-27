@@ -64,12 +64,12 @@ describe('storage', () => {
     expect(backups.length).toBe(1);
   });
 
-  test('writeData keeps only 5 most recent backups', async () => {
+  test('writeData keeps only 5 most recent backups', () => {
     const data = defaultData();
+    // Millisecond-precision timestamps mean rapid writes produce distinct backup filenames.
     for (let i = 0; i < 7; i++) {
       data.settings.inflatiePercentage = i;
       writeData(data);
-      await new Promise(r => setTimeout(r, 1100)); // ensure distinct second-level timestamps
     }
 
     const backups = readdirSync(TEST_DIR).filter(f => f.includes('.bak.'));

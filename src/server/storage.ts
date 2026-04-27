@@ -4,13 +4,13 @@ import {
   existsSync,
   renameSync,
   readdirSync,
-  statSync,
   unlinkSync,
   mkdirSync,
 } from 'node:fs';
 import type { AppData } from '../shared/types';
 
 const SCHEMA_VERSION = 1;
+let backupSeq = 0;
 
 function getDataDir(): string {
   return process.env.DATA_DIR ?? 'data';
@@ -57,8 +57,10 @@ export function writeData(data: AppData): void {
 
   if (existsSync(path)) {
     const now = new Date();
-    const pad = (n: number) => String(n).padStart(2, '0');
-    const ts = `${now.getFullYear()}${pad(now.getMonth() + 1)}${pad(now.getDate())}-${pad(now.getHours())}${pad(now.getMinutes())}${pad(now.getSeconds())}`;
+    const pad = (n: number, w = 2) => String(n).padStart(w, '0');
+    // seq suffix makes filenames unique even when multiple writes land in the same millisecond
+    const seq = String(backupSeq++).padStart(4, '0');
+    const ts = `${now.getFullYear()}${pad(now.getMonth() + 1)}${pad(now.getDate())}-${pad(now.getHours())}${pad(now.getMinutes())}${pad(now.getSeconds())}${pad(now.getMilliseconds(), 3)}-${seq}`;
     writeFileSync(`${path}.bak.${ts}`, readFileSync(path));
     pruneBackups(dir);
   }
@@ -69,10 +71,10 @@ export function writeData(data: AppData): void {
 function pruneBackups(dir: string): void {
   const backups = readdirSync(dir)
     .filter(f => f.startsWith('app.json.bak.'))
-    .map(f => ({ name: f, mtime: statSync(`${dir}/${f}`).mtime.getTime() }))
-    .sort((a, b) => b.mtime - a.mtime);
+    .sort()
+    .reverse(); // newest first — filename encodes timestamp lexicographically
 
-  for (const { name } of backups.slice(5)) {
+  for (const name of backups.slice(5)) {
     unlinkSync(`${dir}/${name}`);
   }
 }
