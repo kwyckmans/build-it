@@ -1,14 +1,34 @@
 import { useState, useEffect } from 'preact/hooks';
 import Timeline from './views/Timeline';
+import ProjectDetail from './views/ProjectDetail';
 
-type Route = 'tijdlijn' | 'geschiedenis' | 'onderhoud' | 'instellingen';
+type Route =
+  | { kind: 'timeline' }
+  | { kind: 'project'; id: string }
+  | { kind: 'new-project'; startYear?: number }
+  | { kind: 'history' }
+  | { kind: 'maintenance' }
+  | { kind: 'settings' };
 
 function parseRoute(hash: string): Route {
-  const path = hash.replace(/^#\/?/, '');
-  if (path.startsWith('geschiedenis')) return 'geschiedenis';
-  if (path.startsWith('onderhoud')) return 'onderhoud';
-  if (path.startsWith('instellingen')) return 'instellingen';
-  return 'tijdlijn';
+  const full = hash.replace(/^#\/?/, '');
+  const [path = '', query = ''] = full.split('?') as [string, string];
+  const params = new URLSearchParams(query);
+
+  if (path === 'project/nieuw') {
+    const sy = params.get('startYear');
+    return { kind: 'new-project', startYear: sy ? parseInt(sy, 10) : undefined };
+  }
+
+  const projectMatch = path.match(/^project\/([^/]+)/);
+  if (projectMatch) {
+    return { kind: 'project', id: projectMatch[1]! };
+  }
+
+  if (path.startsWith('geschiedenis')) return { kind: 'history' };
+  if (path.startsWith('onderhoud')) return { kind: 'maintenance' };
+  if (path.startsWith('instellingen')) return { kind: 'settings' };
+  return { kind: 'timeline' };
 }
 
 export default function App() {
@@ -31,10 +51,12 @@ export default function App() {
         </ul>
       </nav>
       <main class="container">
-        {route === 'tijdlijn' && <Timeline />}
-        {route === 'geschiedenis' && <p>Geschiedenis — wordt aangebracht.</p>}
-        {route === 'onderhoud' && <p>Onderhoud — wordt aangebracht.</p>}
-        {route === 'instellingen' && <p>Instellingen — wordt aangebracht.</p>}
+        {route.kind === 'timeline' && <Timeline />}
+        {route.kind === 'project' && <ProjectDetail id={route.id} />}
+        {route.kind === 'new-project' && <ProjectDetail id={null} startYear={route.startYear} />}
+        {route.kind === 'history' && <p>Geschiedenis — wordt aangebracht.</p>}
+        {route.kind === 'maintenance' && <p>Onderhoud — wordt aangebracht.</p>}
+        {route.kind === 'settings' && <p>Instellingen — wordt aangebracht.</p>}
       </main>
     </div>
   );
