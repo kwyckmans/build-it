@@ -56,4 +56,5 @@ export const ui = {
   save_error: 'Er is iets misgegaan bij het opslaan. Probeer het opnieuw.',
   schema_version_error: 'Dataversie komt niet overeen. Maak een back-up en werk de app bij.',
   unplanned: 'Ongepland',
+  no_description: 'Geen omschrijving.',
 } as const;
