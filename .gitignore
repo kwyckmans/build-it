@@ -4,3 +4,11 @@ public/assets/
 *.tmp
 node_modules/
 dist/
+
+# Editor swap files
+*.swp
+*.swo
+*~
+
+# Claude Code local settings
+.claude/settings.local.json
