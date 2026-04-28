@@ -1,5 +1,5 @@
 import { describe, test, expect } from 'bun:test';
-import { inflatieData, formatEur } from './inflatie';
+import { inflatieData, formatEur } from './inflation';
 import type { Settings } from '../../shared/types';
 
 const s3: Settings = { inflatiePercentage: 3, tijdlijnHorizon: 5 };

@@ -1,6 +1,6 @@
 import type { Task, Settings } from '../../shared/types';
 import { getStatusLabel, priorityLabel, executionLabel } from '../utils/i18n';
-import { inflatieData, formatEur } from '../utils/inflatie';
+import { inflatieData, formatEur } from '../utils/inflation';
 
 interface TaskCardProps {
   task: Task;

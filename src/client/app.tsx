@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'preact/hooks';
-import Tijdlijn from './views/Tijdlijn';
+import Tijdlijn from './views/Timeline';
 
 type Route = 'tijdlijn' | 'geschiedenis' | 'onderhoud' | 'instellingen';
 

@@ -1,0 +1,31 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(git -C /home/fristi/Projects/build-it log --oneline)",
+      "Bash(git -C /home/fristi/Projects/build-it status --short)",
+      "Bash(bun install *)",
+      "Bash(git add *)",
+      "Bash(git commit *)",
+      "Bash(git -c commit.gpgsign=false add package.json tsconfig.json bunfig.toml .gitignore data/.gitkeep bun.lock)",
+      "Bash(git -c commit.gpgsign=false commit -m \"chore: project scaffold \\(package.json, tsconfig, gitignore\\)\")",
+      "Bash(bun build *)",
+      "Bash(git *)",
+      "Bash(tty)",
+      "Bash(GPG_TTY=$\\(tty\\) git -C /home/fristi/Projects/build-it -c commit.gpgsign=false commit -m \"feat: storage layer \\(atomic write, timestamped backups, schema version check\\)\")",
+      "Bash(bun test *)",
+      "Bash(bun *)",
+      "Bash(GPG_TTY=$\\(tty\\) git -c commit.gpgsign=false commit -m \"feat: tasks route \\(CRUD, validation, cycle detection\\)\")",
+      "Bash(GPG_TTY=$\\(tty\\) git -c commit.gpgsign=false add src/server/index.ts)",
+      "Bash(GPG_TTY=$\\(tty\\) git -c commit.gpgsign=false commit -m \"feat: HTTP server — route wiring, export/import, static serving\")",
+      "Bash(python3 -c \"import json,sys; d=json.load\\(sys.stdin\\); print\\(f'tasks: {len\\(d[\\\\\"tasks\\\\\"]\\)}, history: {len\\(d[\\\\\"history\\\\\"]\\)}'\\)\")",
+      "Bash(curl -s http://localhost:3000/api/tasks)",
+      "Bash(curl *)",
+      "Bash(kill %1)",
+      "Bash(lsof *)",
+      "Read(//home/fristi/.claude/plugins/cache/claude-plugins-official/superpowers/5.0.7/skills/**)",
+      "Bash(grep -oP 'nav[^{,]*\\\\{[^}]+\\\\}')",
+      "Bash(node *)",
+      "Bash(bunx tsc *)"
+    ]
+  }
+}

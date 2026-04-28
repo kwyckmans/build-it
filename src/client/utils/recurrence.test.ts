@@ -1,5 +1,5 @@
 import { describe, test, expect } from 'bun:test';
-import { expandRecurring } from './herhaling';
+import { expandRecurring } from './recurrence';
 import type { Task, HistoryEntry, Settings } from '../../shared/types';
 
 const settings: Settings = { inflatiePercentage: 3, tijdlijnHorizon: 5 };

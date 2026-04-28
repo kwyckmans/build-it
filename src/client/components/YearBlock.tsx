@@ -1,7 +1,7 @@
 import type { Task, Settings } from '../../shared/types';
-import type { TimelineItem } from '../views/Tijdlijn';
-import { inflatieData, formatEur } from '../utils/inflatie';
-import { parseDuur, spanWarning } from '../utils/duur';
+import type { TimelineItem } from '../views/Timeline';
+import { inflatieData, formatEur } from '../utils/inflation';
+import { parseDuur, spanWarning } from '../utils/duration';
 import { ui } from '../utils/i18n';
 import TaskCard from './TaskCard';
 

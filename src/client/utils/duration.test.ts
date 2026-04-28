@@ -1,5 +1,5 @@
 import { describe, test, expect } from 'bun:test';
-import { parseDuur, spanWarning } from './duur';
+import { parseDuur, spanWarning } from './duration';
 
 describe('parseDuur', () => {
   test('undefined → 0', () => expect(parseDuur(undefined)).toBe(0));

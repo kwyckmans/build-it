@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'preact/hooks';
 import type { Task, HistoryEntry, Settings } from '../../shared/types';
-import type { VirtualOccurrence } from '../utils/herhaling';
-import { expandRecurring } from '../utils/herhaling';
+import type { VirtualOccurrence } from '../utils/recurrence';
+import { expandRecurring } from '../utils/recurrence';
 import { ui } from '../utils/i18n';
 import YearBlock from '../components/YearBlock';
 
