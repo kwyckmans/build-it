@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'preact/hooks';
-import Tijdlijn from './views/Timeline';
+import Timeline from './views/Timeline';
 
 type Route = 'tijdlijn' | 'geschiedenis' | 'onderhoud' | 'instellingen';
 
@@ -31,7 +31,7 @@ export default function App() {
         </ul>
       </nav>
       <main class="container">
-        {route === 'tijdlijn' && <Tijdlijn />}
+        {route === 'tijdlijn' && <Timeline />}
         {route === 'geschiedenis' && <p>Geschiedenis — wordt aangebracht.</p>}
         {route === 'onderhoud' && <p>Onderhoud — wordt aangebracht.</p>}
         {route === 'instellingen' && <p>Instellingen — wordt aangebracht.</p>}

@@ -43,3 +43,7 @@ export function expandRecurring(
 
   return occurrences;
 }
+
+export type TimelineItem =
+  | { kind: 'task'; task: Task }
+  | { kind: 'occurrence'; occurrence: VirtualOccurrence };

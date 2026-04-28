@@ -1,13 +1,9 @@
 import { useState, useEffect } from 'preact/hooks';
 import type { Task, HistoryEntry, Settings } from '../../shared/types';
-import type { VirtualOccurrence } from '../utils/recurrence';
+import type { VirtualOccurrence, TimelineItem } from '../utils/recurrence';
 import { expandRecurring } from '../utils/recurrence';
 import { ui } from '../utils/i18n';
 import YearBlock from '../components/YearBlock';
-
-export type TimelineItem =
-  | { kind: 'task'; task: Task }
-  | { kind: 'occurrence'; occurrence: VirtualOccurrence };
 
 const PRIORITY_ORDER = ['kritiek', 'hoog', 'middel', 'laag'] as const;
 
@@ -47,7 +43,7 @@ function buildYearItems(
   return sortItems(items);
 }
 
-export default function Tijdlijn() {
+export default function Timeline() {
   const [tasks, setTasks] = useState<Task[]>([]);
   const [history, setHistory] = useState<HistoryEntry[]>([]);
   const [settings, setSettings] = useState<Settings | null>(null);

@@ -53,6 +53,7 @@ export const ui = {
   this_year: 'dit jaar',
   no_tasks_this_year: 'Geen projecten gepland voor dit jaar.',
   load_error: 'Laden mislukt. Controleer de verbinding met de server.',
+  save_error: 'Er is iets misgegaan bij het opslaan. Probeer het opnieuw.',
   schema_version_error: 'Dataversie komt niet overeen. Maak een back-up en werk de app bij.',
   unplanned: 'Ongepland',
 } as const;

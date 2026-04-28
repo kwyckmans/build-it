@@ -1,5 +1,5 @@
 import type { Task, Settings } from '../../shared/types';
-import type { TimelineItem } from '../views/Timeline';
+import type { TimelineItem } from '../utils/recurrence';
 import { inflatieData, formatEur } from '../utils/inflation';
 import { parseDuur, spanWarning } from '../utils/duration';
 import { ui } from '../utils/i18n';
