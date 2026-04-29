@@ -91,31 +91,39 @@ export default function ProjectDetail({ id, startYear }: ProjectDetailProps) {
       estimatedDuration: form.estimatedDuration || undefined,
     };
 
-    const res = await fetch(isNew ? '/api/tasks' : `/api/tasks/${id}`, {
-      method: isNew ? 'POST' : 'PUT',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(body),
-    });
+    try {
+      const res = await fetch(isNew ? '/api/tasks' : `/api/tasks/${id}`, {
+        method: isNew ? 'POST' : 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(body),
+      });
 
-    if (!res.ok) {
-      const err = await res.json().catch(() => ({})) as { error?: string };
-      setSaveError(err.error ?? ui.save_error);
-      return;
-    }
+      if (!res.ok) {
+        const err = await res.json().catch(() => ({})) as { error?: string };
+        setSaveError(err.error ?? ui.save_error);
+        return;
+      }
 
-    const saved = await res.json() as Task;
-    if (isNew) {
-      window.location.hash = `#/project/${saved.id}`;
-    } else {
-      setTask(saved);
-      setEditing(false);
+      const saved = await res.json() as Task;
+      if (isNew) {
+        window.location.hash = `#/project/${saved.id}`;
+      } else {
+        setTask(saved);
+        setEditing(false);
+      }
+    } catch {
+      setSaveError(ui.save_error);
     }
   }
 
   async function handleDelete() {
-    const res = await fetch(`/api/tasks/${id}`, { method: 'DELETE' });
-    if (!res.ok) { setSaveError(ui.save_error); return; }
-    window.location.hash = '#/tijdlijn';
+    try {
+      const res = await fetch(`/api/tasks/${id}`, { method: 'DELETE' });
+      if (!res.ok) { setSaveError(ui.save_error); return; }
+      window.location.hash = '#/tijdlijn';
+    } catch {
+      setSaveError(ui.save_error);
+    }
   }
 
   // Edit / create form
@@ -263,7 +271,13 @@ export default function ProjectDetail({ id, startYear }: ProjectDetailProps) {
                 type="radio"
                 name="recurrence"
                 checked={isRecurring}
-                onChange={() => patch({ recurrence: { kind: 'terugkerend', intervalJaar: 1 } })}
+                onChange={() => {
+                  const updates: Partial<Task> = { recurrence: { kind: 'terugkerend', intervalJaar: 1 } };
+                  if (form.status !== undefined && !(RECURRING_STATUSES as Status[]).includes(form.status)) {
+                    updates.status = 'gepland';
+                  }
+                  patch(updates);
+                }}
               />
               {' '}Terugkerend
             </label>

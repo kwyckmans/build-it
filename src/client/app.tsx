@@ -52,7 +52,7 @@ export default function App() {
       </nav>
       <main class="container">
         {route.kind === 'timeline' && <Timeline />}
-        {route.kind === 'project' && <ProjectDetail id={route.id} />}
+        {route.kind === 'project' && <ProjectDetail key={route.id} id={route.id} />}
         {route.kind === 'new-project' && <ProjectDetail id={null} startYear={route.startYear} />}
         {route.kind === 'history' && <p>Geschiedenis — wordt aangebracht.</p>}
         {route.kind === 'maintenance' && <p>Onderhoud — wordt aangebracht.</p>}
