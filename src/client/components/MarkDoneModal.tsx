@@ -26,8 +26,9 @@ export default function MarkDoneModal({
   onConfirm,
   onCancel,
 }: MarkDoneModalProps) {
-  const currentYear = new Date().getFullYear();
-  const currentMonth = new Date().getMonth() + 1;
+  const now = new Date();
+  const currentYear = now.getFullYear();
+  const currentMonth = now.getMonth() + 1;
 
   const [year, setYear] = useState(defaultYear ?? currentYear);
   const [month, setMonth] = useState<number | undefined>(defaultMonth ?? currentMonth);
@@ -43,7 +44,7 @@ export default function MarkDoneModal({
     if (task.estimatedCost !== undefined) {
       setActualCost(inflatieData(year, settings).gecorrigeerd(task.estimatedCost));
     }
-  }, [year]);
+  }, [year, task.estimatedCost, settings]);
 
   useEffect(() => {
     const el = ref.current;

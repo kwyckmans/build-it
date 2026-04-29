@@ -28,7 +28,7 @@ function emptyForm(startYear?: number): Partial<Task> {
   };
 }
 
-function depSuffix(status: Status | string): string {
+function depSuffix(status: Status): string {
   if (status === 'gedaan') return ' ✓';
   if (status === 'grotendeels-klaar') return ' ≈';
   if (status === 'bezig') return ' …';
@@ -200,12 +200,17 @@ export default function ProjectDetail({ id, startYear }: ProjectDetailProps) {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ ...task, subtasks: updated }),
       });
-      if (!res.ok) { setSaveError(ui.save_error); return; }
+      if (!res.ok) {
+        setSaveError(ui.save_error);
+        setTask(prev => prev ? { ...prev, subtasks: prev.subtasks ? [...prev.subtasks] : undefined } : prev);
+        return;
+      }
       const saved = await res.json() as Task;
       setTask(saved);
       setForm(saved);
     } catch {
       setSaveError(ui.save_error);
+      setTask(prev => prev ? { ...prev, subtasks: prev.subtasks ? [...prev.subtasks] : undefined } : prev);
     }
   }
 
@@ -232,6 +237,11 @@ export default function ProjectDetail({ id, startYear }: ProjectDetailProps) {
       if (!histRes.ok) { setSaveError(ui.save_error); return; }
       const histEntry = await histRes.json() as HistoryEntry;
 
+      // Close modal and record history immediately — task status update is best-effort.
+      // If the PUT below fails, history is already saved and the modal won't re-submit.
+      setHistory(prev => [histEntry, ...prev]);
+      setShowMarkDone(false);
+
       const newStatus: Status = task.recurrence.kind === 'terugkerend' ? 'gepland' : 'gedaan';
       const taskRes = await fetch(`/api/tasks/${task.id}`, {
         method: 'PUT',
@@ -242,8 +252,6 @@ export default function ProjectDetail({ id, startYear }: ProjectDetailProps) {
       const updatedTask = await taskRes.json() as Task;
       setTask(updatedTask);
       setForm(updatedTask);
-      setHistory(prev => [histEntry, ...prev]);
-      setShowMarkDone(false);
     } catch {
       setSaveError(ui.save_error);
     }
@@ -498,7 +506,8 @@ export default function ProjectDetail({ id, startYear }: ProjectDetailProps) {
   }
 
   // ── Read mode ──────────────────────────────────────────────────────────────
-  const t = task!;
+  if (!task) return null;
+  const t = task;
   const displayYear = t.startYear;
   const infl = settings ? inflatieData(displayYear, settings) : null;
   const reverseDeps = allTasks.filter(x => x.dependsOn?.includes(t.id) ?? false);
