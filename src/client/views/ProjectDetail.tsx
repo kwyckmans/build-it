@@ -482,7 +482,7 @@ export default function ProjectDetail({ id, startYear }: ProjectDetailProps) {
                   })}
               </div>
               {hasCycleInForm && <p class="save-error">{ui.cycle_error}</p>}
-              {task?.recurrence.kind === 'terugkerend' && depIds.length > 0 && (
+              {form.recurrence?.kind === 'terugkerend' && depIds.length > 0 && (
                 <small class="dep-recurring-note">{ui.dep_recurring_note}</small>
               )}
             </details>
