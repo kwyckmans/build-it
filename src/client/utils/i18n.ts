@@ -76,4 +76,5 @@ export const ui = {
   mark_done_date_warning: 'Aanpassen van datum kan overeenkomst met herhaling verstoren.',
   dep_search_placeholder: 'Zoek taak…',
   dep_recurring_note: 'Afhankelijkheid van een terugkerende taak gebruikt het startjaar.',
+  confirm_remove_subtask: 'Subtaak verwijderen?',
 } as const;

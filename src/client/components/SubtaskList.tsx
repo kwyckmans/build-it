@@ -113,7 +113,7 @@ export default function SubtaskList({ subtasks, editing, onChange }: SubtaskList
       )}
       {removingId && (
         <ConfirmModal
-          message="Subtaak verwijderen?"
+          message={ui.confirm_remove_subtask}
           onConfirm={() => confirmRemove(removingId!)}
           onCancel={() => setRemovingId(null)}
         />
