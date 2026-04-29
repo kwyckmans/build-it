@@ -57,31 +57,25 @@ export default function YearBlock({ year, items, allTasks, settings, currentYear
       ) : (
         <div class="task-list" data-year={year}>
           {items.map(item => {
-            if (item.kind === 'task') {
-              return (
-                <TaskCard
-                  key={item.task.id}
-                  task={item.task}
-                  year={year}
-                  effectiveStatus={item.task.status}
-                  allTasks={allTasks}
-                  settings={settings}
-                />
-              );
-            }
+            const navigateTo = item.kind === 'task'
+              ? `#/project/${item.task.id}`
+              : `#/project/${item.occurrence.task.id}`;
+            const key = item.kind === 'task' ? item.task.id : item.occurrence.virtualId;
             return (
               <TaskCard
-                key={item.occurrence.virtualId}
-                task={item.occurrence.task}
+                key={key}
+                task={item.kind === 'task' ? item.task : item.occurrence.task}
                 year={year}
-                effectiveStatus={item.occurrence.status}
+                effectiveStatus={item.kind === 'task' ? item.task.status : item.occurrence.status}
                 allTasks={allTasks}
                 settings={settings}
+                navigateTo={navigateTo}
               />
             );
           })}
         </div>
       )}
+      <a href={`#/project/nieuw?startYear=${year}`} class="add-task-link">+ {ui.add_task}</a>
     </section>
   );
 }

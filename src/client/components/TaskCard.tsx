@@ -8,6 +8,7 @@ interface TaskCardProps {
   effectiveStatus: string;
   allTasks: Task[];
   settings: Settings;
+  navigateTo: string;
 }
 
 function depSuffix(status: string): string {
@@ -17,7 +18,7 @@ function depSuffix(status: string): string {
   return '';
 }
 
-export default function TaskCard({ task, year, effectiveStatus, allTasks, settings }: TaskCardProps) {
+export default function TaskCard({ task, year, effectiveStatus, allTasks, settings, navigateTo }: TaskCardProps) {
   const isIdea = effectiveStatus === 'idee';
   const isFaded = effectiveStatus === 'gedaan' || effectiveStatus === 'overgeslagen';
   const infl = inflatieData(year, settings);
@@ -38,7 +39,11 @@ export default function TaskCard({ task, year, effectiveStatus, allTasks, settin
   ].filter(Boolean).join(' ');
 
   return (
-    <article class={cardClass} style={accentStyle}>
+    <article
+      class={cardClass}
+      style={accentStyle}
+      onClick={() => { window.location.hash = navigateTo; }}
+    >
       {task.priority && !isIdea && (
         <span
           class="priority-dot"
