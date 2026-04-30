@@ -9,6 +9,7 @@ interface TaskCardProps {
   allTasks: Task[];
   settings: Settings;
   navigateTo: string;
+  onPriorityClick: () => void;
 }
 
 function depSuffix(status: string): string {
@@ -18,7 +19,7 @@ function depSuffix(status: string): string {
   return '';
 }
 
-export default function TaskCard({ task, year, effectiveStatus, allTasks, settings, navigateTo }: TaskCardProps) {
+export default function TaskCard({ task, year, effectiveStatus, allTasks, settings, navigateTo, onPriorityClick }: TaskCardProps) {
   const isIdea = effectiveStatus === 'idee';
   const isFaded = effectiveStatus === 'gedaan' || effectiveStatus === 'overgeslagen';
   const infl = inflatieData(year, settings);
@@ -44,11 +45,12 @@ export default function TaskCard({ task, year, effectiveStatus, allTasks, settin
       style={accentStyle}
       onClick={() => { window.location.hash = navigateTo; }}
     >
-      {task.priority && !isIdea && (
+      {!isIdea && (
         <span
           class="priority-dot"
-          style={`background: var(--priority-${task.priority})`}
-          title={priorityLabel[task.priority]}
+          style={task.priority ? `background: var(--priority-${task.priority})` : 'background: var(--pico-muted-color)'}
+          title={task.priority ? priorityLabel[task.priority] : 'Geen prioriteit'}
+          onClick={e => { e.stopPropagation(); onPriorityClick(); }}
         />
       )}
       <strong class="task-title">{task.title}</strong>

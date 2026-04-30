@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'preact/hooks';
-import type { Task, HistoryEntry, Settings } from '../../shared/types';
+import type { Task, HistoryEntry, Settings, Priority, TaskId } from '../../shared/types';
 import type { VirtualOccurrence, TimelineItem } from '../utils/recurrence';
 import { expandRecurring } from '../utils/recurrence';
 import { ui } from '../utils/i18n';
@@ -11,6 +11,13 @@ function priorityRank(task: Task): number {
   if (!task.priority) return PRIORITY_ORDER.length;
   const idx = PRIORITY_ORDER.indexOf(task.priority);
   return idx === -1 ? PRIORITY_ORDER.length : idx;
+}
+
+const PRIORITY_CYCLE: Priority[] = ['kritiek', 'hoog', 'middel', 'laag'];
+
+function nextPriority(current: Priority | undefined): Priority {
+  if (!current) return 'kritiek';
+  return PRIORITY_CYCLE[(PRIORITY_CYCLE.indexOf(current) + 1) % PRIORITY_CYCLE.length]!;
 }
 
 function sortItems(items: TimelineItem[]): TimelineItem[] {
@@ -65,6 +72,25 @@ export default function Timeline() {
   if (error) return <p>{error}</p>;
   if (!settings) return null;
 
+  async function handlePriorityClick(taskId: TaskId) {
+    const task = tasks.find(t => t.id === taskId);
+    if (!task) return;
+    const newPriority = nextPriority(task.priority);
+    setTasks(prev => prev.map(t => t.id === taskId ? { ...t, priority: newPriority } : t));
+    try {
+      const res = await fetch(`/api/tasks/${taskId}`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ ...task, priority: newPriority }),
+      });
+      if (!res.ok) {
+        setTasks(prev => prev.map(t => t.id === taskId ? { ...t, priority: task.priority } : t));
+      }
+    } catch {
+      setTasks(prev => prev.map(t => t.id === taskId ? { ...t, priority: task.priority } : t));
+    }
+  }
+
   const currentYear = new Date().getFullYear();
   const occurrences = expandRecurring(tasks, history, settings);
 
@@ -92,6 +118,7 @@ export default function Timeline() {
           allTasks={tasks}
           settings={settings}
           currentYear={currentYear}
+          onPriorityClick={taskId => void handlePriorityClick(taskId)}
         />
       ))}
     </div>

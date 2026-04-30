@@ -1,4 +1,4 @@
-import type { Task, Settings } from '../../shared/types';
+import type { Task, Settings, TaskId } from '../../shared/types';
 import type { TimelineItem } from '../utils/recurrence';
 import { inflatieData, formatEur } from '../utils/inflation';
 import { parseDuur, spanWarning } from '../utils/duration';
@@ -11,9 +11,10 @@ interface YearBlockProps {
   allTasks: Task[];
   settings: Settings;
   currentYear: number;
+  onPriorityClick: (taskId: TaskId) => void;
 }
 
-export default function YearBlock({ year, items, allTasks, settings, currentYear }: YearBlockProps) {
+export default function YearBlock({ year, items, allTasks, settings, currentYear, onPriorityClick }: YearBlockProps) {
   const infl = inflatieData(year, settings);
 
   const realItems = items.filter(item => {
@@ -52,11 +53,12 @@ export default function YearBlock({ year, items, allTasks, settings, currentYear
           </span>
         )}
       </header>
-      {items.length === 0 ? (
-        <p class="no-tasks">{ui.no_tasks_this_year}</p>
-      ) : (
-        <div class="task-list" data-year={year}>
-          {items.map(item => {
+      <div class="task-list" data-year={year}>
+        {items.length === 0 ? (
+          <p class="no-tasks">{ui.no_tasks_this_year}</p>
+        ) : (
+          items.map(item => {
+            const taskObj = item.kind === 'task' ? item.task : item.occurrence.task;
             const navigateTo = item.kind === 'task'
               ? `#/project/${item.task.id}`
               : `#/project/${item.occurrence.task.id}`;
@@ -64,17 +66,18 @@ export default function YearBlock({ year, items, allTasks, settings, currentYear
             return (
               <TaskCard
                 key={key}
-                task={item.kind === 'task' ? item.task : item.occurrence.task}
+                task={taskObj}
                 year={year}
                 effectiveStatus={item.kind === 'task' ? item.task.status : item.occurrence.status}
                 allTasks={allTasks}
                 settings={settings}
                 navigateTo={navigateTo}
+                onPriorityClick={() => onPriorityClick(taskObj.id)}
               />
             );
-          })}
-        </div>
-      )}
+          })
+        )}
+      </div>
       <a href={`#/project/nieuw?startYear=${year}`} class="add-task-link">+ {ui.add_task}</a>
     </section>
   );
