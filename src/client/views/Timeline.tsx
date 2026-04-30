@@ -18,6 +18,30 @@ function nextPriority(current: Priority | undefined): Priority {
   return PRIORITY_ORDER[(PRIORITY_ORDER.indexOf(current) + 1) % PRIORITY_ORDER.length]!;
 }
 
+// Returns a Dutch violation message if moving task to targetYear breaks a dep constraint, null otherwise.
+// Forward check: targetYear must be >= dep.endYear ?? dep.startYear (dep must finish first).
+// Reverse check: targetYear must be <= dependent.startYear (dependent starts after this task).
+// Note: spec §6.5 uses dependent.endYear ?? dependent.startYear for the reverse bound, but
+// logically the constraint is that the dep finishes before the dependent *starts*, so startYear is used.
+function checkDepConstraint(task: Task, targetYear: number, allTasks: Task[]): string | null {
+  for (const depId of task.dependsOn ?? []) {
+    const dep = allTasks.find(t => t.id === depId);
+    if (!dep) continue;
+    const depEnd = dep.endYear ?? dep.startYear;
+    if (targetYear < depEnd) {
+      return `'${task.title}' moet na '${dep.title}' komen (klaar in ${depEnd}).`;
+    }
+  }
+  for (const dep of allTasks) {
+    if (dep.dependsOn?.includes(task.id)) {
+      if (targetYear > dep.startYear) {
+        return `'${dep.title}' hangt af van dit project en start in ${dep.startYear}.`;
+      }
+    }
+  }
+  return null;
+}
+
 function sortItems(items: TimelineItem[]): TimelineItem[] {
   return [...items].sort((a, b) => {
     const aIdea = a.kind === 'task' && a.task.status === 'idee';
@@ -29,11 +53,7 @@ function sortItems(items: TimelineItem[]): TimelineItem[] {
   });
 }
 
-function buildYearItems(
-  year: number,
-  tasks: Task[],
-  occurrences: VirtualOccurrence[],
-): TimelineItem[] {
+function buildYearItems(year: number, tasks: Task[], occurrences: VirtualOccurrence[]): TimelineItem[] {
   const items: TimelineItem[] = [];
   for (const task of tasks) {
     if (task.recurrence.kind === 'eenmalig' && task.startYear === year) {
@@ -54,6 +74,11 @@ export default function Timeline() {
   const [settings, setSettings] = useState<Settings | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [draggingTaskId, setDraggingTaskId] = useState<TaskId | null>(null);
+  const [dragOverYear, setDragOverYear] = useState<number | null>(null);
+  const [dragInvalidYear, setDragInvalidYear] = useState<number | null>(null);
+  const [newYearDragOver, setNewYearDragOver] = useState(false);
+  const [toast, setToast] = useState<string | null>(null);
 
   useEffect(() => {
     Promise.all([
@@ -69,6 +94,67 @@ export default function Timeline() {
   if (loading) return <p aria-busy="true">Laden…</p>;
   if (error) return <p>{error}</p>;
   if (!settings) return null;
+
+  const currentYear = new Date().getFullYear();
+  const occurrences = expandRecurring(tasks, history, settings);
+
+  const oneOffYears = tasks
+    .filter(t => t.recurrence.kind === 'eenmalig' && t.startYear >= currentYear)
+    .map(t => t.startYear);
+  const occurrenceYears = occurrences.filter(o => o.year >= currentYear).map(o => o.year);
+  const maxYear = Math.max(currentYear + settings.tijdlijnHorizon, ...oneOffYears, ...occurrenceYears, currentYear);
+
+  const years: number[] = [];
+  for (let y = currentYear; y <= maxYear; y++) years.push(y);
+
+  function handleDragStart(taskId: TaskId) {
+    setDraggingTaskId(taskId);
+  }
+
+  function handleDragEnd() {
+    setDraggingTaskId(null);
+    setDragOverYear(null);
+  }
+
+  function showToast(message: string) {
+    setToast(message);
+    setTimeout(() => setToast(null), 3000);
+  }
+
+  async function handleDrop(year: number) {
+    if (!draggingTaskId) return;
+    const taskId = draggingTaskId; // capture before handleDragEnd clears it
+    const task = tasks.find(t => t.id === taskId);
+    if (!task) { handleDragEnd(); return; }
+    if (year === task.startYear) { handleDragEnd(); return; }
+
+    const violation = checkDepConstraint(task, year, tasks);
+    if (violation) {
+      setDragInvalidYear(year);
+      setTimeout(() => setDragInvalidYear(null), 700);
+      showToast(violation);
+      handleDragEnd();
+      return;
+    }
+
+    setTasks(prev => prev.map(t => t.id === taskId ? { ...t, startYear: year } : t));
+    handleDragEnd();
+
+    try {
+      const res = await fetch(`/api/tasks/${taskId}`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ ...task, startYear: year }),
+      });
+      if (!res.ok) {
+        setTasks(prev => prev.map(t => t.id === taskId ? { ...t, startYear: task.startYear } : t));
+        showToast(ui.save_error);
+      }
+    } catch {
+      setTasks(prev => prev.map(t => t.id === taskId ? { ...t, startYear: task.startYear } : t));
+      showToast(ui.save_error);
+    }
+  }
 
   async function handlePriorityClick(taskId: TaskId) {
     const task = tasks.find(t => t.id === taskId);
@@ -89,23 +175,6 @@ export default function Timeline() {
     }
   }
 
-  const currentYear = new Date().getFullYear();
-  const occurrences = expandRecurring(tasks, history, settings);
-
-  const oneOffYears = tasks
-    .filter(t => t.recurrence.kind === 'eenmalig' && t.startYear >= currentYear)
-    .map(t => t.startYear);
-  const occurrenceYears = occurrences.filter(o => o.year >= currentYear).map(o => o.year);
-  const maxYear = Math.max(
-    currentYear + settings.tijdlijnHorizon,
-    ...oneOffYears,
-    ...occurrenceYears,
-    currentYear,
-  );
-
-  const years: number[] = [];
-  for (let y = currentYear; y <= maxYear; y++) years.push(y);
-
   return (
     <div class="tijdlijn">
       {years.map(year => (
@@ -116,9 +185,29 @@ export default function Timeline() {
           allTasks={tasks}
           settings={settings}
           currentYear={currentYear}
+          isDragOver={dragOverYear === year}
+          isInvalid={dragInvalidYear === year}
+          onDragOver={() => setDragOverYear(year)}
+          onDragLeave={() => setDragOverYear(null)}
+          onDrop={() => void handleDrop(year)}
+          onCardDragStart={handleDragStart}
+          onCardDragEnd={handleDragEnd}
           onPriorityClick={taskId => void handlePriorityClick(taskId)}
         />
       ))}
+      <div
+        class={`new-year-dropzone${newYearDragOver ? ' new-year-dropzone--drag-over' : ''}`}
+        onDragOver={e => { e.preventDefault(); setNewYearDragOver(true); }}
+        onDragLeave={e => {
+          if (!(e.relatedTarget instanceof Node) || !e.currentTarget.contains(e.relatedTarget)) {
+            setNewYearDragOver(false);
+          }
+        }}
+        onDrop={e => { e.preventDefault(); setNewYearDragOver(false); void handleDrop(maxYear + 1); }}
+      >
+        Versleep hier voor {maxYear + 1}
+      </div>
+      {toast && <div class="drag-toast" role="alert">{toast}</div>}
     </div>
   );
 }

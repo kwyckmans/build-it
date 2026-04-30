@@ -11,10 +11,22 @@ interface YearBlockProps {
   allTasks: Task[];
   settings: Settings;
   currentYear: number;
+  isDragOver: boolean;
+  isInvalid: boolean;
+  onDragOver: () => void;
+  onDragLeave: () => void;
+  onDrop: () => void;
+  onCardDragStart: (taskId: TaskId) => void;
+  onCardDragEnd: () => void;
   onPriorityClick: (taskId: TaskId) => void;
 }
 
-export default function YearBlock({ year, items, allTasks, settings, currentYear, onPriorityClick }: YearBlockProps) {
+export default function YearBlock({
+  year, items, allTasks, settings, currentYear,
+  isDragOver, isInvalid,
+  onDragOver, onDragLeave, onDrop,
+  onCardDragStart, onCardDragEnd, onPriorityClick,
+}: YearBlockProps) {
   const infl = inflatieData(year, settings);
 
   const realItems = items.filter(item => {
@@ -34,8 +46,11 @@ export default function YearBlock({ year, items, allTasks, settings, currentYear
 
   const warning = spanWarning(totalDays);
 
+  const sectionClass = ['year-block', isInvalid ? 'year-block--drag-invalid' : ''].filter(Boolean).join(' ');
+  const listClass = ['task-list', isDragOver ? 'task-list--drag-over' : ''].filter(Boolean).join(' ');
+
   return (
-    <section class="year-block">
+    <section class={sectionClass}>
       <header class="year-header">
         <h2>
           {year}
@@ -53,12 +68,23 @@ export default function YearBlock({ year, items, allTasks, settings, currentYear
           </span>
         )}
       </header>
-      <div class="task-list" data-year={year}>
+      <div
+        class={listClass}
+        data-year={year}
+        onDragOver={e => { e.preventDefault(); onDragOver(); }}
+        onDragLeave={e => {
+          if (!(e.relatedTarget instanceof Node) || !e.currentTarget.contains(e.relatedTarget)) {
+            onDragLeave();
+          }
+        }}
+        onDrop={e => { e.preventDefault(); onDrop(); }}
+      >
         {items.length === 0 ? (
           <p class="no-tasks">{ui.no_tasks_this_year}</p>
         ) : (
           items.map(item => {
             const taskObj = item.kind === 'task' ? item.task : item.occurrence.task;
+            const isOccurrence = item.kind === 'occurrence';
             const navigateTo = item.kind === 'task'
               ? `#/project/${item.task.id}`
               : `#/project/${item.occurrence.task.id}`;
@@ -72,6 +98,9 @@ export default function YearBlock({ year, items, allTasks, settings, currentYear
                 allTasks={allTasks}
                 settings={settings}
                 navigateTo={navigateTo}
+                draggable={!isOccurrence}
+                onDragStart={() => onCardDragStart(taskObj.id)}
+                onDragEnd={onCardDragEnd}
                 onPriorityClick={() => onPriorityClick(taskObj.id)}
               />
             );
