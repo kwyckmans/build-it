@@ -56,6 +56,7 @@ You are assisting a senior software engineer. Do not over-explain. Do not add un
 - Strict TypeScript throughout. No `any`, no type assertions unless there is genuinely no alternative — if you use one, leave a comment explaining why.
 - Don't paper over a type problem with a cast. If the types are fighting you, the design is probably wrong — flag it.
 - Infer where inference is clear. Explicit annotations where they aid readability or document intent.
+- Use named type aliases for all IDs — never raw `string`. Current ID types live in `src/shared/types.ts`: `TaskId`, `HistoryEntryId`, `SubtaskId`, `VirtualId`. Add new ones there as needed.
 
 ## Testing
 
