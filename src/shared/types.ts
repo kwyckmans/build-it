@@ -1,3 +1,8 @@
+export type TaskId = string;
+export type HistoryEntryId = string;
+export type SubtaskId = string;
+export type VirtualId = string; // format: `${TaskId}:${year}`
+
 export type Status =
   | "gepland"
   | "bezig"
@@ -20,13 +25,13 @@ export interface FuzzyDate {
 }
 
 export interface Subtask {
-  id: string;
+  id: SubtaskId;
   label: string;
   done: boolean;
 }
 
 export interface Task {
-  id: string;           // no ":" — virtualId format uses taskId:year
+  id: TaskId;           // no ":" — virtualId format uses taskId:year
   title: string;
   description?: string;
   category?: string;
@@ -43,13 +48,13 @@ export interface Task {
   execution?: Execution;
   estimatedDuration?: string;
 
-  dependsOn?: string[];  // task IDs; must not create cycles
+  dependsOn?: TaskId[];  // task IDs; must not create cycles
   subtasks?: Subtask[];
 }
 
 export interface HistoryEntry {
-  id: string;
-  taskId?: string;
+  id: HistoryEntryId;
+  taskId?: TaskId;
   title: string;
   completedAt: FuzzyDate;
   estimatedCostBase?: number;     // task.estimatedCost at time of completion

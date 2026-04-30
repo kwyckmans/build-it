@@ -1,11 +1,11 @@
-import type { Task, HistoryEntry, Settings } from '../../shared/types';
+import type { Task, HistoryEntry, Settings, VirtualId } from '../../shared/types';
 
 export type OccurrenceStatus = 'gepland' | 'bezig' | 'gedaan' | 'gemist';
 
 export interface VirtualOccurrence {
   task: Task;
   year: number;
-  virtualId: string;
+  virtualId: VirtualId;
   status: OccurrenceStatus;
   completedEntry?: HistoryEntry;
 }
