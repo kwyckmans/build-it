@@ -13,11 +13,9 @@ function priorityRank(task: Task): number {
   return idx === -1 ? PRIORITY_ORDER.length : idx;
 }
 
-const PRIORITY_CYCLE: Priority[] = ['kritiek', 'hoog', 'middel', 'laag'];
-
 function nextPriority(current: Priority | undefined): Priority {
   if (!current) return 'kritiek';
-  return PRIORITY_CYCLE[(PRIORITY_CYCLE.indexOf(current) + 1) % PRIORITY_CYCLE.length]!;
+  return PRIORITY_ORDER[(PRIORITY_ORDER.indexOf(current) + 1) % PRIORITY_ORDER.length]!;
 }
 
 function sortItems(items: TimelineItem[]): TimelineItem[] {
