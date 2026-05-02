@@ -1,9 +1,10 @@
-import { useState, useEffect } from 'preact/hooks';
+import { useState, useEffect, useRef } from 'preact/hooks';
 import type { Task, HistoryEntry, Settings, Priority, TaskId } from '../../shared/types';
 import type { VirtualOccurrence, TimelineItem } from '../utils/recurrence';
 import { expandRecurring } from '../utils/recurrence';
 import { ui } from '../utils/i18n';
 import YearBlock from '../components/YearBlock';
+import DepLines from '../components/DepLines';
 
 const PRIORITY_ORDER = ['kritiek', 'hoog', 'middel', 'laag'] as const;
 
@@ -69,6 +70,7 @@ function buildYearItems(year: number, tasks: Task[], occurrences: VirtualOccurre
 }
 
 export default function Timeline() {
+  const containerRef = useRef<HTMLDivElement>(null);
   const [tasks, setTasks] = useState<Task[]>([]);
   const [history, setHistory] = useState<HistoryEntry[]>([]);
   const [settings, setSettings] = useState<Settings | null>(null);
@@ -176,7 +178,8 @@ export default function Timeline() {
   }
 
   return (
-    <div class="tijdlijn">
+    <div class="timeline" ref={containerRef}>
+      <DepLines tasks={tasks} containerRef={containerRef} />
       {years.map(year => (
         <YearBlock
           key={year}
