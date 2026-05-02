@@ -255,6 +255,58 @@
       /* MarkDoneModal */
       .cost-hint { display: block; opacity: 0.7; font-size: 0.85em; margin-bottom: 0.25rem; }
       .mark-done-date-warning { color: var(--priority-hoog); display: block; margin-top: 0.25rem; font-size: 0.85em; }
+
+      /* Priority dot — pointer cursor on all non-idea cards */
+      .priority-dot { cursor: pointer; }
+
+      /* Drag & drop — valid drop target */
+      .task-list--drag-over {
+        outline: 2px solid var(--pico-primary);
+        background: color-mix(in srgb, var(--pico-primary) 8%, transparent);
+        border-radius: var(--pico-border-radius);
+        min-height: 4rem;
+      }
+
+      /* Drag & drop — invalid drop target flash */
+      @keyframes drag-invalid {
+        0%   { outline: 2px solid var(--priority-kritiek); }
+        100% { outline: none; }
+      }
+      .year-block--drag-invalid { animation: drag-invalid 0.6s ease-out forwards; }
+
+      /* New-year drop zone */
+      .new-year-dropzone {
+        margin-top: 1rem;
+        padding: 1.25rem;
+        border: 2px dashed var(--pico-muted-border-color);
+        border-radius: var(--pico-border-radius);
+        text-align: center;
+        color: var(--pico-muted-color);
+        font-size: 0.9em;
+        transition: border-color 0.15s, background 0.15s, color 0.15s;
+      }
+      .new-year-dropzone--drag-over {
+        border-color: var(--pico-primary);
+        background: color-mix(in srgb, var(--pico-primary) 8%, transparent);
+        color: var(--pico-primary);
+      }
+
+      /* Drag toast */
+      .drag-toast {
+        position: fixed;
+        bottom: 1.5rem;
+        left: 50%;
+        transform: translateX(-50%);
+        background: rgba(0, 0, 0, 0.85);
+        color: #fff;
+        padding: 0.6rem 1.25rem;
+        border-radius: 2rem;
+        font-size: 0.9em;
+        z-index: 100;
+        pointer-events: none;
+        max-width: 90vw;
+        text-align: center;
+      }
     </style>
   </head>
   <body>
