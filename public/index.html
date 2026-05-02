@@ -16,7 +16,7 @@
       nav ul { display: flex; gap: 1.5rem; list-style: none; padding: 0; margin: 0; }
       nav ul li { margin: 0; }
 
-      .tijdlijn { padding-top: 1rem; }
+      .timeline { padding-top: 1rem; position: relative; padding-left: 2.5rem; }
 
       .year-block { margin-bottom: 2.5rem; }
 
@@ -306,6 +306,13 @@
         pointer-events: none;
         max-width: 90vw;
         text-align: center;
+      }
+
+      /* Dependency lines overlay */
+      .dep-lines { position: absolute; top: 0; left: 0; width: 100%; pointer-events: none; }
+      .task-card--highlighted {
+        border-color: var(--priority-hoog) !important;
+        box-shadow: 0 0 0 3px color-mix(in srgb, var(--priority-hoog) 25%, transparent);
       }
     </style>
   </head>
