@@ -72,9 +72,13 @@ export default function DepLines({ tasks, containerRef }: DepLinesProps) {
   useEffect(() => {
     const container = containerRef.current;
     if (!container) return;
-    const ro = new ResizeObserver(() => requestAnimationFrame(measure));
+    let raf = 0;
+    const ro = new ResizeObserver(() => {
+      cancelAnimationFrame(raf);
+      raf = requestAnimationFrame(measure);
+    });
     ro.observe(container);
-    return () => ro.disconnect();
+    return () => { ro.disconnect(); cancelAnimationFrame(raf); };
   }, [tasks]);
 
   // Hover: event delegation on container — no TaskCard prop changes needed.
@@ -85,6 +89,7 @@ export default function DepLines({ tasks, containerRef }: DepLinesProps) {
     const handleMouseOver = (e: MouseEvent) => {
       const span = (e.target as Element).closest('[data-dep-for]');
       if (!span) return;
+      // attributes are set by DepLines/TaskCard — safe to narrow to branded types
       const depId = span.getAttribute('data-dep-for') as TaskId;
       const taskId = span.closest('[data-task-id]')?.getAttribute('data-task-id') as TaskId | null;
       if (depId && taskId) setHoveredPair({ depId, taskId });
