@@ -46,6 +46,7 @@ export default function TaskCard({ task, year, effectiveStatus, allTasks, settin
     <article
       class={cardClass}
       style={accentStyle}
+      data-task-id={task.id}
       draggable={draggable}
       onDragStart={e => { e.dataTransfer?.setData('text/plain', task.id); onDragStart(); }}
       onDragEnd={onDragEnd}
@@ -81,7 +82,7 @@ export default function TaskCard({ task, year, effectiveStatus, allTasks, settin
       {deps.length > 0 && (
         <div class="task-deps">
           {deps.map(dep => (
-            <span key={dep.id} class={`dep-ref${dep.status === 'gepland' ? ' dep-ref--bold' : ''}`}>
+            <span key={dep.id} data-dep-for={dep.id} class={`dep-ref${dep.status === 'gepland' ? ' dep-ref--bold' : ''}`}>
               ↳ na: {dep.title}{depSuffix(dep.status)}
             </span>
           ))}
