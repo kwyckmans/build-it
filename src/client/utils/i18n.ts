@@ -77,4 +77,18 @@ export const ui = {
   dep_search_placeholder: 'Zoek taak…',
   dep_recurring_note: 'Afhankelijkheid van een terugkerende taak gebruikt het startjaar.',
   confirm_remove_subtask: 'Subtaak verwijderen?',
+  // Geschiedenis
+  delete_entry: 'Invoer verwijderen',
+  confirm_delete_entry: 'Weet je het zeker? Deze geschiedenisregel wordt permanent verwijderd.',
+  year_label: 'Jaar',
+  month_label: 'Maand (optioneel)',
+  actual_cost_label: 'Werkelijke kosten (€)',
+  log_unplanned_title: 'Ongepland werk loggen',
+  // Onderhoud
+  overdue: 'Achterstallig',
+  this_year_maintenance: 'Dit jaar',
+  upcoming: 'Aankomend',
+  no_recurring_tasks: 'Geen terugkerende taken gevonden.',
+  last_completed: 'Laatst voltooid',
+  no_record: 'Geen record',
 } as const;
