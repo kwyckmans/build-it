@@ -1,6 +1,8 @@
 import { useState, useEffect } from 'preact/hooks';
 import Timeline from './views/Timeline';
 import ProjectDetail from './views/ProjectDetail';
+import Geschiedenis from './views/Geschiedenis';
+import Onderhoud from './views/Onderhoud';
 
 type Route =
   | { kind: 'timeline' }
@@ -54,8 +56,8 @@ export default function App() {
         {route.kind === 'timeline' && <Timeline />}
         {route.kind === 'project' && <ProjectDetail key={route.id} id={route.id} />}
         {route.kind === 'new-project' && <ProjectDetail id={null} startYear={route.startYear} />}
-        {route.kind === 'history' && <p>Geschiedenis — wordt aangebracht.</p>}
-        {route.kind === 'maintenance' && <p>Onderhoud — wordt aangebracht.</p>}
+        {route.kind === 'history' && <Geschiedenis />}
+        {route.kind === 'maintenance' && <Onderhoud />}
         {route.kind === 'settings' && <p>Instellingen — wordt aangebracht.</p>}
       </main>
     </div>
