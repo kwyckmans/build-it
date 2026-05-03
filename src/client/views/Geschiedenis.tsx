@@ -72,7 +72,8 @@ export default function Geschiedenis() {
   const years = [...byYear.keys()].sort((a, b) => b - a);
 
   async function deleteEntry(id: HistoryEntryId) {
-    await fetch(`/api/history/${id}`, { method: 'DELETE' });
+    const res = await fetch(`/api/history/${id}`, { method: 'DELETE' });
+    if (!res.ok) { setError(ui.save_error); setDeleteTarget(null); return; }
     setEntries(prev => prev.filter(e => e.id !== id));
     setDeleteTarget(null);
   }
@@ -96,6 +97,7 @@ export default function Geschiedenis() {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(body),
       });
+      if (!res.ok) { setLogError(ui.save_error); return; }
       const created = await res.json() as HistoryEntry;
       setEntries(prev => [created, ...prev]);
       setLogForm(emptyLogForm());
