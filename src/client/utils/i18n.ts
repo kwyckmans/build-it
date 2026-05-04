@@ -104,4 +104,5 @@ export const ui = {
   // Phase 6 — UX
   offline_banner: 'Geen verbinding met de server.',
   unsaved_changes: 'Je hebt onopgeslagen wijzigingen. Wil je toch doorgaan?',
+  invalid_json: 'Ongeldig JSON-bestand.',
 } as const;

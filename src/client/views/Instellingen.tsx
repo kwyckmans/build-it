@@ -47,7 +47,7 @@ export default function Instellingen() {
     try {
       parsed = JSON.parse(await importFile.text());
     } catch {
-      setImportError('Ongeldig JSON-bestand.');
+      setImportError(ui.invalid_json);
       return;
     }
     const res = await fetch('/api/import', {
@@ -77,10 +77,7 @@ export default function Instellingen() {
             step={0.1}
             required
             value={form.inflatiePercentage}
-            onInput={e => setForm(f => ({
-              ...f,
-              inflatiePercentage: parseFloat((e.target as HTMLInputElement).value) || 0,
-            }))}
+            onInput={e => { setSaveSuccess(false); setForm(f => ({ ...f, inflatiePercentage: parseFloat((e.target as HTMLInputElement).value) || 0 })); }}
           />
         </label>
         <label>
@@ -91,10 +88,7 @@ export default function Instellingen() {
             max={20}
             required
             value={form.tijdlijnHorizon}
-            onInput={e => setForm(f => ({
-              ...f,
-              tijdlijnHorizon: parseInt((e.target as HTMLInputElement).value, 10) || 1,
-            }))}
+            onInput={e => { setSaveSuccess(false); setForm(f => ({ ...f, tijdlijnHorizon: parseInt((e.target as HTMLInputElement).value, 10) || 1 })); }}
           />
         </label>
         {saveError && <p class="error">{saveError}</p>}

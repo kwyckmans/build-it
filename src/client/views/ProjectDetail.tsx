@@ -548,7 +548,7 @@ export default function ProjectDetail({ id, startYear }: ProjectDetailProps) {
 
           <div class="form-actions">
             <button type="submit">{ui.save}</button>
-            <button type="button" class="secondary" onClick={cancelEdit}>{ui.cancel}</button>
+            <button type="button" class="secondary" onClick={() => formDirty ? setNavTarget('cancel-edit') : cancelEdit()}>{ui.cancel}</button>
           </div>
         </form>
         {navTarget && (
