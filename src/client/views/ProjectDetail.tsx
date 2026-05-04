@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'preact/hooks';
+import { useState, useEffect, useRef } from 'preact/hooks';
 import type { Task, Settings, Status, Priority, Execution, HistoryEntry, Subtask } from '../../shared/types';
 import {
   statusLabel, priorityLabel, executionLabel, CATEGORY_SUGGESTIONS,
@@ -72,6 +72,10 @@ export default function ProjectDetail({ id, startYear }: ProjectDetailProps) {
   const [showMarkDone, setShowMarkDone] = useState(false);
   const [showWontDo, setShowWontDo] = useState(false);
   const [depFilter, setDepFilter] = useState('');
+  const [formDirty, setFormDirty] = useState(false);
+  const [navTarget, setNavTarget] = useState<string | null>(null);
+  // Stable ref so Escape key effect doesn't need cancelEdit in its deps
+  const cancelEditRef = useRef<() => void>(() => {});
 
   useEffect(() => {
     if (isNew) {
@@ -109,6 +113,46 @@ export default function ProjectDetail({ id, startYear }: ProjectDetailProps) {
       .finally(() => setLoading(false));
   }, [id]);
 
+  // Prevent browser navigation (refresh/back) when editing with unsaved changes
+  useEffect(() => {
+    if (!editing || !formDirty) return;
+    const handler = (e: BeforeUnloadEvent) => { e.preventDefault(); };
+    window.addEventListener('beforeunload', handler);
+    return () => window.removeEventListener('beforeunload', handler);
+  }, [editing, formDirty]);
+
+  // Intercept nav-link clicks (hashchange) when editing with unsaved changes.
+  // history.replaceState silently restores the hash without re-firing hashchange.
+  useEffect(() => {
+    if (!editing || !formDirty) return;
+    const currentHash = isNew ? '#/project/nieuw' : `#/project/${id}`;
+    const handleHashChange = () => {
+      const target = window.location.hash;
+      if (target === currentHash) return;
+      history.replaceState(null, '', currentHash);
+      setNavTarget(target || '#/');
+    };
+    window.addEventListener('hashchange', handleHashChange);
+    return () => window.removeEventListener('hashchange', handleHashChange);
+  }, [editing, formDirty, id, isNew]);
+
+  // Escape key: navigate back (view mode), cancel edit (edit+clean), or guard (edit+dirty)
+  useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key !== 'Escape') return;
+      if (document.querySelector('dialog[open]')) return;
+      if (editing && formDirty) {
+        setNavTarget('cancel-edit');
+      } else if (editing) {
+        cancelEditRef.current();
+      } else {
+        window.location.hash = '#/tijdlijn';
+      }
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [editing, formDirty]);
+
   if (loading) return <p aria-busy="true">Laden…</p>;
   if (error) return <p>{error}</p>;
 
@@ -119,6 +163,7 @@ export default function ProjectDetail({ id, startYear }: ProjectDetailProps) {
 
   function patch(p: Partial<Task>) {
     setForm(prev => ({ ...prev, ...p }));
+    setFormDirty(true);
   }
 
   function cancelEdit() {
@@ -128,8 +173,10 @@ export default function ProjectDetail({ id, startYear }: ProjectDetailProps) {
       setForm(task!);
       setSaveError(null);
       setEditing(false);
+      setFormDirty(false);
     }
   }
+  cancelEditRef.current = cancelEdit;
 
   async function handleSave() {
     setSaveError(null);
@@ -171,10 +218,13 @@ export default function ProjectDetail({ id, startYear }: ProjectDetailProps) {
       }
       const saved = await res.json() as Task;
       if (isNew) {
+        setFormDirty(false);
         window.location.hash = `#/project/${saved.id}`;
       } else {
         setTask(saved);
+        setForm(saved);
         setEditing(false);
+        setFormDirty(false);
       }
     } catch {
       setSaveError(ui.save_error);
@@ -501,6 +551,22 @@ export default function ProjectDetail({ id, startYear }: ProjectDetailProps) {
             <button type="button" class="secondary" onClick={cancelEdit}>{ui.cancel}</button>
           </div>
         </form>
+        {navTarget && (
+          <ConfirmModal
+            message={ui.unsaved_changes}
+            onConfirm={() => {
+              setFormDirty(false);
+              if (navTarget === 'cancel-edit') {
+                setNavTarget(null);
+                cancelEditRef.current();
+              } else {
+                setNavTarget(null);
+                window.location.hash = navTarget;
+              }
+            }}
+            onCancel={() => setNavTarget(null)}
+          />
+        )}
       </div>
     );
   }
