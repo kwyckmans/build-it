@@ -97,6 +97,13 @@ export default function Timeline() {
   if (error) return <p>{error}</p>;
   if (!settings) return null;
 
+  if (tasks.length === 0) return (
+    <div style="text-align:center;padding:4rem 1rem">
+      <p>{ui.no_tasks}</p>
+      <a href="#/project/nieuw" role="button">{ui.add_task}</a>
+    </div>
+  );
+
   const currentYear = new Date().getFullYear();
   const occurrences = expandRecurring(tasks, history, settings);
 
