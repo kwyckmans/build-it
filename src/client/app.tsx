@@ -3,6 +3,8 @@ import Timeline from './views/Timeline';
 import ProjectDetail from './views/ProjectDetail';
 import Geschiedenis from './views/Geschiedenis';
 import Onderhoud from './views/Onderhoud';
+import Instellingen from './views/Instellingen';
+import { ui } from './utils/i18n';
 
 type Route =
   | { kind: 'timeline' }
@@ -35,6 +37,7 @@ function parseRoute(hash: string): Route {
 
 export default function App() {
   const [route, setRoute] = useState<Route>(() => parseRoute(window.location.hash));
+  const [isOnline, setIsOnline] = useState(navigator.onLine);
 
   useEffect(() => {
     const onChange = () => setRoute(parseRoute(window.location.hash));
@@ -42,8 +45,27 @@ export default function App() {
     return () => window.removeEventListener('hashchange', onChange);
   }, []);
 
+  useEffect(() => {
+    const goOnline = () => setIsOnline(true);
+    const goOffline = () => setIsOnline(false);
+    window.addEventListener('online', goOnline);
+    window.addEventListener('offline', goOffline);
+    return () => {
+      window.removeEventListener('online', goOnline);
+      window.removeEventListener('offline', goOffline);
+    };
+  }, []);
+
   return (
     <div>
+      {!isOnline && (
+        <div
+          role="alert"
+          style="background:var(--pico-del-color);color:#fff;text-align:center;padding:.4rem 1rem;font-size:.9rem"
+        >
+          {ui.offline_banner}
+        </div>
+      )}
       <nav class="container">
         <ul>
           <li><a href="#/tijdlijn">Tijdlijn</a></li>
@@ -58,7 +80,7 @@ export default function App() {
         {route.kind === 'new-project' && <ProjectDetail id={null} startYear={route.startYear} />}
         {route.kind === 'history' && <Geschiedenis />}
         {route.kind === 'maintenance' && <Onderhoud />}
-        {route.kind === 'settings' && <p>Instellingen — wordt aangebracht.</p>}
+        {route.kind === 'settings' && <Instellingen />}
       </main>
     </div>
   );
