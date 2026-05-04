@@ -91,4 +91,17 @@ export const ui = {
   no_recurring_tasks: 'Geen terugkerende taken gevonden.',
   last_completed: 'Laatst voltooid',
   no_record: 'Geen record',
+  // Phase 6 — Settings
+  inflation_label: 'Inflatie per jaar (%)',
+  horizon_label: 'Tijdlijn horizon (jaren)',
+  export_data: 'Exporteer data',
+  import_data: 'Importeer data',
+  import_confirm: 'Dit overschrijft alle huidige data. Weet je het zeker?',
+  settings_saved: 'Instellingen opgeslagen.',
+  import_success: 'Data geïmporteerd. De pagina wordt herladen.',
+  // Phase 6 — Timeline
+  no_tasks: 'Nog geen projecten. Voeg een project toe om te beginnen.',
+  // Phase 6 — UX
+  offline_banner: 'Geen verbinding met de server.',
+  unsaved_changes: 'Je hebt onopgeslagen wijzigingen. Wil je toch doorgaan?',
 } as const;
