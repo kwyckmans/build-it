@@ -129,7 +129,7 @@ export default function ProjectDetail({ id, startYear }: ProjectDetailProps) {
     const handleHashChange = () => {
       const target = window.location.hash;
       if (target === currentHash) return;
-      history.replaceState(null, '', currentHash);
+      window.history.replaceState(null, '', currentHash);
       setNavTarget(target || '#/');
     };
     window.addEventListener('hashchange', handleHashChange);
