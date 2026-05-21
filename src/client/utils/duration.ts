@@ -35,3 +35,23 @@ export function spanWarning(totalDays: number): SpanWarning {
   if (months >= 3) return 'amber';
   return null;
 }
+
+export function formatSpan(days: number): string {
+  if (days === 0) return '';
+
+  if (days < 7) {
+    return `~${Math.round(days)} d`;
+  }
+
+  if (days < 56) {
+    const weeks = days / 7;
+    const rounded = Math.round(weeks * 10) / 10;
+    const formatted = rounded % 1 === 0 ? rounded.toString() : rounded.toFixed(1);
+    return `~${formatted} wkn`;
+  }
+
+  const months = days / 30;
+  const rounded = Math.round(months * 10) / 10;
+  const formatted = rounded % 1 === 0 ? rounded.toString() : rounded.toFixed(1);
+  return `~${formatted} mnd`;
+}

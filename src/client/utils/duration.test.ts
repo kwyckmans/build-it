@@ -1,5 +1,5 @@
 import { describe, test, expect } from 'bun:test';
-import { parseDuur, spanWarning } from './duration';
+import { parseDuur, spanWarning, formatSpan } from './duration';
 
 describe('parseDuur', () => {
   test('undefined → 0', () => expect(parseDuur(undefined)).toBe(0));
@@ -30,4 +30,23 @@ describe('spanWarning', () => {
   test('120 days (4 months) → amber', () => expect(spanWarning(120)).toBe('amber'));
   test('150 days (= 5 months) → red', () => expect(spanWarning(150)).toBe('red'));
   test('180 days (6 months) → red', () => expect(spanWarning(180)).toBe('red'));
+});
+
+describe('formatSpan', () => {
+  test('0 days → empty string', () => expect(formatSpan(0)).toBe(''));
+
+  test('3 days (< 7) → ~3 d', () => expect(formatSpan(3)).toBe('~3 d'));
+  test('6 days (< 7) → ~6 d', () => expect(formatSpan(6)).toBe('~6 d'));
+
+  test('7 days (1 week) → ~1 wkn', () => expect(formatSpan(7)).toBe('~1 wkn'));
+  test('14 days (2 weeks, exact) → ~2 wkn', () => expect(formatSpan(14)).toBe('~2 wkn'));
+
+  test('10.5 days (1.5 weeks, fractional) → ~1.5 wkn', () => expect(formatSpan(10.5)).toBe('~1.5 wkn'));
+  test('31.5 days (4.5 weeks) → ~4.5 wkn', () => expect(formatSpan(31.5)).toBe('~4.5 wkn'));
+
+  test('56 days (2 months, boundary) → ~1.9 mnd', () => expect(formatSpan(56)).toBe('~1.9 mnd'));
+  test('60 days (2 months, exact) → ~2 mnd', () => expect(formatSpan(60)).toBe('~2 mnd'));
+
+  test('90 days (3 months, exact) → ~3 mnd', () => expect(formatSpan(90)).toBe('~3 mnd'));
+  test('135 days (4.5 months, fractional) → ~4.5 mnd', () => expect(formatSpan(135)).toBe('~4.5 mnd'));
 });
