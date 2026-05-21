@@ -11,10 +11,13 @@
         --priority-hoog: #e58a00;
         --priority-middel: #2d6cdf;
         --priority-laag: #6b8a6a;
+        --maintenance-color: #5097a8;
       }
 
+      nav { display: flex; align-items: center; justify-content: space-between; }
       nav ul { display: flex; gap: 1.5rem; list-style: none; padding: 0; margin: 0; }
       nav ul li { margin: 0; }
+      .nav-brand { font-size: 1.05rem; font-weight: bold; white-space: nowrap; }
 
       .timeline { padding-top: 1rem; position: relative; padding-left: 2.5rem; }
 
@@ -29,25 +32,55 @@
         padding-bottom: 0.5rem;
       }
       .year-header h2 { margin: 0; display: flex; align-items: center; gap: 0.5rem; }
-      .year-cost { font-size: 0.9em; }
-      .span-warning--amber { color: var(--priority-hoog); font-size: 0.85em; }
-      .span-warning--red { color: var(--priority-kritiek); font-size: 0.85em; }
+      .year-stats {
+        font-size: 0.85em; opacity: 0.75;
+        display: flex; gap: 0.5rem; align-items: baseline;
+      }
+      .year-stats--amber { color: var(--priority-hoog); opacity: 1; }
+      .year-stats--red { color: var(--priority-kritiek); opacity: 1; }
 
-      .task-list {
-        display: grid;
-        grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
-        gap: 0.75rem;
+      .task-list { display: flex; flex-direction: column; gap: 0; }
+
+      .timeline-legend {
+        display: flex; align-items: center; gap: 1rem; flex-wrap: wrap;
+        font-size: 0.8em; padding: 0.5rem 0 0.75rem;
+        border-bottom: 1px solid var(--pico-muted-border-color);
+        margin-bottom: 1.5rem; color: var(--pico-muted-color);
+      }
+      .legend-priorities { display: flex; gap: 0.75rem; align-items: center; }
+      .legend-hint { flex: 1; }
+      .legend-inflation {
+        font-size: 0.85em; padding: 0.15em 0.6em;
+        background: color-mix(in srgb, var(--priority-hoog) 15%, transparent);
+        color: var(--priority-hoog); border-radius: 3px; white-space: nowrap;
       }
 
       .task-card {
         position: relative;
+        display: flex;
+        align-items: flex-start;
+        gap: 0.75rem;
         padding: 0.75rem 0.75rem 0.75rem 1rem;
-        border-radius: var(--pico-border-radius);
-        border: 1px solid var(--pico-muted-border-color);
+        border-radius: 0;
+        border: none;
         border-left: 3px solid transparent;
+        border-bottom: 1px solid var(--pico-muted-border-color);
         background: var(--pico-card-background-color);
+        cursor: pointer;
       }
+      .task-list > .task-card:first-child { border-radius: var(--pico-border-radius) var(--pico-border-radius) 0 0; }
+      .task-list > .task-card:last-child { border-radius: 0 0 var(--pico-border-radius) var(--pico-border-radius); border-bottom: none; }
       .task-card[style*="--card-accent"] { border-left-color: var(--card-accent); }
+      .task-card:hover { background: var(--pico-secondary-background, #f8f8f8); }
+      .task-card--maintenance::before {
+        content: '';
+        position: absolute;
+        top: 0; left: 0; right: 0;
+        height: 3px;
+        background: var(--maintenance-color);
+        border-radius: var(--pico-border-radius) var(--pico-border-radius) 0 0;
+      }
+
       .task-card--idea {
         opacity: 0.38;
         filter: grayscale(0.5);
@@ -57,16 +90,17 @@
       .task-card--faded { opacity: 0.55; }
 
       .priority-dot {
-        position: absolute;
-        top: 0.6rem;
-        right: 0.6rem;
-        width: 9px;
-        height: 9px;
-        border-radius: 50%;
-        flex-shrink: 0;
+        width: 10px; height: 10px; border-radius: 50%;
+        flex-shrink: 0; cursor: pointer;
       }
 
-      .task-title { display: block; font-weight: bold; margin-bottom: 0.25rem; padding-right: 1.25rem; }
+      .task-content { flex: 1; min-width: 0; }
+      .task-right {
+        display: flex; flex-direction: column; align-items: flex-end;
+        gap: 0.35rem; flex-shrink: 0; min-width: 90px;
+      }
+
+      .task-title { display: block; font-weight: bold; margin-bottom: 0.2rem; }
 
       .task-description {
         font-size: 0.85em;
@@ -103,22 +137,16 @@
         border-radius: 3px;
         background: var(--pico-secondary-background, #e8e8e8);
       }
+      .status-badge--bezig {
+        background: color-mix(in srgb, var(--priority-hoog) 20%, transparent);
+        color: var(--priority-hoog);
+      }
+      .status-badge--gemist {
+        background: color-mix(in srgb, var(--priority-kritiek) 15%, transparent);
+        color: var(--priority-kritiek);
+      }
 
       .no-tasks { font-size: 0.9em; opacity: 0.6; font-style: italic; }
-
-      /* Clickable cards */
-      .task-card { cursor: pointer; }
-      .task-card:hover { border-color: var(--pico-primary); }
-
-      /* Add-task link per year */
-      .add-task-link {
-        display: inline-block;
-        margin-top: 0.5rem;
-        font-size: 0.85em;
-        opacity: 0.6;
-        text-decoration: none;
-      }
-      .add-task-link:hover { opacity: 1; }
 
       /* Danger button */
       button.danger, [type="submit"].danger {
@@ -256,8 +284,6 @@
       .cost-hint { display: block; opacity: 0.7; font-size: 0.85em; margin-bottom: 0.25rem; }
       .mark-done-date-warning { color: var(--priority-hoog); display: block; margin-top: 0.25rem; font-size: 0.85em; }
 
-      /* Priority dot — pointer cursor on all non-idea cards */
-      .priority-dot { cursor: pointer; }
 
       /* Drag & drop — valid drop target */
       .task-list--drag-over {
