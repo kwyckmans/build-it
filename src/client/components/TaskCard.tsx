@@ -36,10 +36,13 @@ export default function TaskCard({ task, year, effectiveStatus, allTasks, settin
     ? `--card-accent: var(--priority-${task.priority})`
     : undefined;
 
+  const isMaintenance = task.recurrence.kind === 'terugkerend';
+
   const cardClass = [
     'task-card',
     isIdea ? 'task-card--idea' : '',
     isFaded ? 'task-card--faded' : '',
+    isMaintenance ? 'task-card--maintenance' : '',
   ].filter(Boolean).join(' ');
 
   return (
@@ -52,45 +55,49 @@ export default function TaskCard({ task, year, effectiveStatus, allTasks, settin
       onDragEnd={onDragEnd}
       onClick={() => { window.location.hash = navigateTo; }}
     >
-      {!isIdea && (
-        <span
-          class="priority-dot"
-          style={task.priority ? `background: var(--priority-${task.priority})` : 'background: var(--pico-muted-color)'}
-          title={task.priority ? priorityLabel[task.priority] : 'Geen prioriteit'}
-          onClick={e => { e.stopPropagation(); onPriorityClick(); }}
-        />
-      )}
-      <strong class="task-title">{task.title}</strong>
-      {firstDescLine && <p class="task-description">{firstDescLine}</p>}
-      <div class="task-tags">
-        {task.category && <span class="tag">{task.category}</span>}
-        {task.estimatedCost !== undefined && (
-          <span class="tag">
-            {formatEur(infl.gecorrigeerd(task.estimatedCost))}
-            {infl.pct > 0 && <span class="inflation-pct"> +{infl.pct}%</span>}
-          </span>
-        )}
-        {task.estimatedDuration && <span class="tag">{task.estimatedDuration}</span>}
-        {task.execution && <span class="tag">{executionLabel[task.execution]}</span>}
-        {task.recurrence.kind === 'terugkerend' && (
-          <span class="tag">↻ elke {task.recurrence.intervalJaar}j</span>
-        )}
-        {task.endYear && task.endYear !== task.startYear && (
-          <span class="tag">t/m {task.endYear}</span>
+      <div class="task-content">
+        <strong class="task-title">{task.title}</strong>
+        {firstDescLine && <p class="task-description">{firstDescLine}</p>}
+        <div class="task-tags">
+          {task.category && <span class="tag">{task.category}</span>}
+          {task.estimatedCost !== undefined && (
+            <span class="tag">
+              {formatEur(infl.gecorrigeerd(task.estimatedCost))}
+              {infl.pct > 0 && <span class="inflation-pct"> +{infl.pct}%</span>}
+            </span>
+          )}
+          {task.estimatedDuration && <span class="tag">{'⏱ ' + task.estimatedDuration}</span>}
+          {task.execution && <span class="tag">{executionLabel[task.execution]}</span>}
+          {task.recurrence.kind === 'terugkerend' && (
+            <span class="tag">↻ elke {task.recurrence.intervalJaar}j</span>
+          )}
+          {task.endYear && task.endYear !== task.startYear && (
+            <span class="tag">t/m {task.endYear}</span>
+          )}
+        </div>
+        {deps.length > 0 && (
+          <div class="task-deps">
+            {deps.map(dep => (
+              <span key={dep.id} data-dep-for={dep.id} class={`dep-ref${dep.status === 'gepland' ? ' dep-ref--bold' : ''}`}>
+                ↳ na: {dep.title}{depSuffix(dep.status)}
+              </span>
+            ))}
+          </div>
         )}
       </div>
-      {deps.length > 0 && (
-        <div class="task-deps">
-          {deps.map(dep => (
-            <span key={dep.id} data-dep-for={dep.id} class={`dep-ref${dep.status === 'gepland' ? ' dep-ref--bold' : ''}`}>
-              ↳ na: {dep.title}{depSuffix(dep.status)}
-            </span>
-          ))}
-        </div>
-      )}
-      <span class={`status-badge status-badge--${effectiveStatus}`}>
-        {getStatusLabel(effectiveStatus)}
-      </span>
+      <div class="task-right">
+        {!isIdea && task.priority && (
+          <span
+            class="priority-dot"
+            style={`background: var(--priority-${task.priority})`}
+            title={priorityLabel[task.priority]}
+            onClick={e => { e.stopPropagation(); onPriorityClick(); }}
+          />
+        )}
+        <span class={`status-badge status-badge--${effectiveStatus}`}>
+          {getStatusLabel(effectiveStatus)}
+        </span>
+      </div>
     </article>
   );
 }
