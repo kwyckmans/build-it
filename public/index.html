@@ -10,8 +10,8 @@
         --priority-kritiek: #d93a3a;
         --priority-hoog: #e58a00;
         --priority-middel: #2d6cdf;
-        --priority-laag: #6b8a6a;
-        --maintenance-color: #5097a8;
+        --priority-laag: #9ca3af;
+        --maintenance-color: #f59e0b;
       }
 
       nav { display: flex; align-items: center; justify-content: space-between; }
@@ -32,6 +32,7 @@
         padding-bottom: 0.5rem;
       }
       .year-header h2 { margin: 0; display: flex; align-items: center; gap: 0.5rem; }
+      .year-header mark { background: #dcfce7; color: #16a34a; padding: 0.1em 0.45em; border-radius: 3px; font-size: 0.7em; font-weight: normal; }
       .year-stats {
         font-size: 0.85em; opacity: 0.75;
         display: flex; gap: 0.5rem; align-items: baseline;
@@ -138,13 +139,17 @@
         border-radius: 3px;
         background: var(--pico-secondary-background, #e8e8e8);
       }
+      .status-badge--gepland {
+        background: color-mix(in srgb, #6366f1 12%, transparent);
+        color: #6366f1;
+      }
       .status-badge--bezig {
-        background: color-mix(in srgb, var(--priority-hoog) 20%, transparent);
-        color: var(--priority-hoog);
+        background: var(--priority-hoog);
+        color: #fff;
       }
       .status-badge--gemist {
-        background: color-mix(in srgb, var(--priority-kritiek) 15%, transparent);
-        color: var(--priority-kritiek);
+        background: var(--priority-kritiek);
+        color: #fff;
       }
 
       .no-tasks { font-size: 0.9em; opacity: 0.6; font-style: italic; }
