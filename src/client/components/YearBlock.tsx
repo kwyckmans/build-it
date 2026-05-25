@@ -1,7 +1,7 @@
 import type { Task, Settings, TaskId } from '../../shared/types';
 import type { TimelineItem } from '../utils/recurrence';
 import { inflatieData, formatEur } from '../utils/inflation';
-import { parseDuur, spanWarning } from '../utils/duration';
+import { parseDuur, spanWarning, formatSpan } from '../utils/duration';
 import { ui } from '../utils/i18n';
 import TaskCard from './TaskCard';
 
@@ -45,6 +45,7 @@ export default function YearBlock({
   }, 0);
 
   const warning = spanWarning(totalDays);
+  const spanLabel = formatSpan(totalDays);
 
   const sectionClass = ['year-block', isInvalid ? 'year-block--drag-invalid' : ''].filter(Boolean).join(' ');
   const listClass = ['task-list', isDragOver ? 'task-list--drag-over' : ''].filter(Boolean).join(' ');
@@ -56,16 +57,22 @@ export default function YearBlock({
           {year}
           {year === currentYear && <mark>{ui.this_year}</mark>}
         </h2>
-        {totalCost > 0 && (
-          <span class="year-cost">
-            {formatEur(totalCost)}
-            {infl.pct > 0 && <small> (+{infl.pct}% inflatie)</small>}
-          </span>
-        )}
-        {warning && (
-          <span class={`span-warning span-warning--${warning}`}>
-            ⚠ drukke planning
-          </span>
+        {(totalCost > 0 || spanLabel) && (
+          <div class="year-stats">
+            {totalCost > 0 && (
+              <span>
+                Est. kosten {formatEur(totalCost)}
+                {infl.pct > 0 && <span class="inflation-pct"> +{infl.pct}%</span>}
+              </span>
+            )}
+            {totalCost > 0 && spanLabel && <span>·</span>}
+            {spanLabel && (
+              <span class={warning ? `year-stats--${warning}` : undefined}>
+                Est. tijd {spanLabel}
+                {warning && ' ⚠'}
+              </span>
+            )}
+          </div>
         )}
       </header>
       <div
@@ -107,7 +114,6 @@ export default function YearBlock({
           })
         )}
       </div>
-      <a href={`#/project/nieuw?startYear=${year}`} class="add-task-link">+ {ui.add_task}</a>
     </section>
   );
 }
