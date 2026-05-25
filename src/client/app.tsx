@@ -67,12 +67,14 @@ export default function App() {
         </div>
       )}
       <nav class="container">
+        <strong class="nav-brand">Huisplanner</strong>
         <ul>
           <li><a href="#/tijdlijn">Tijdlijn</a></li>
           <li><a href="#/geschiedenis">Geschiedenis</a></li>
           <li><a href="#/onderhoud">Onderhoud</a></li>
           <li><a href="#/instellingen">Instellingen</a></li>
         </ul>
+        <a href="#/project/nieuw" role="button" class="outline" style="font-size:.85em;padding:.3em .8em">+ Nieuw project</a>
       </nav>
       <main class="container">
         {route.kind === 'timeline' && <Timeline />}
