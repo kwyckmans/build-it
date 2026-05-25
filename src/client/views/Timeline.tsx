@@ -69,6 +69,38 @@ function buildYearItems(year: number, tasks: Task[], occurrences: VirtualOccurre
   return sortItems(items);
 }
 
+function Legend({ settings }: { settings: Settings }) {
+  const priorities: Array<{ key: string; label: string }> = [
+    { key: 'kritiek', label: 'Kritiek' },
+    { key: 'hoog', label: 'Hoog' },
+    { key: 'middel', label: 'Middel' },
+    { key: 'laag', label: 'Laag' },
+  ];
+
+  return (
+    <div class="timeline-legend">
+      <div class="legend-priorities">
+        {priorities.map(p => (
+          <span key={p.key} style="display:inline-flex;align-items:center;gap:0.3rem">
+            <span
+              style={`display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--priority-${p.key})`}
+            />
+            {p.label}
+          </span>
+        ))}
+      </div>
+      <span class="legend-hint">
+        Klik dot voor prioriteit · Sleep voor jaar · Klik kaart voor details
+      </span>
+      {settings.inflatiePercentage > 0 && (
+        <span class="legend-inflation">
+          Toekomstige prijzen +{settings.inflatiePercentage}%/jr
+        </span>
+      )}
+    </div>
+  );
+}
+
 export default function Timeline() {
   const containerRef = useRef<HTMLDivElement>(null);
   const [tasks, setTasks] = useState<Task[]>([]);
@@ -186,6 +218,7 @@ export default function Timeline() {
 
   return (
     <div class="timeline" ref={containerRef}>
+      <Legend settings={settings} />
       <DepLines tasks={tasks} containerRef={containerRef} />
       {years.map(year => (
         <YearBlock
