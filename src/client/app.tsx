@@ -69,10 +69,10 @@ export default function App() {
       <nav class="container">
         <strong class="nav-brand">Huisplanner</strong>
         <ul>
-          <li><a href="#/tijdlijn">Tijdlijn</a></li>
-          <li><a href="#/geschiedenis">Geschiedenis</a></li>
-          <li><a href="#/onderhoud">Onderhoud</a></li>
-          <li><a href="#/instellingen">Instellingen</a></li>
+          <li><a href="#/tijdlijn" aria-current={route.kind === 'timeline' ? 'page' : undefined}>Tijdlijn</a></li>
+          <li><a href="#/geschiedenis" aria-current={route.kind === 'history' ? 'page' : undefined}>Geschiedenis</a></li>
+          <li><a href="#/onderhoud" aria-current={route.kind === 'maintenance' ? 'page' : undefined}>Onderhoud</a></li>
+          <li><a href="#/instellingen" aria-current={route.kind === 'settings' ? 'page' : undefined}>Instellingen</a></li>
         </ul>
         <a href="#/project/nieuw" role="button" class="outline" style="font-size:.85em;padding:.3em .8em">+ Nieuw project</a>
       </nav>

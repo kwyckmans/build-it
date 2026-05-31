@@ -16,6 +16,7 @@ interface YearBlockProps {
   onDragOver: () => void;
   onDragLeave: () => void;
   onDrop: () => void;
+  onCardClick: (taskId: TaskId) => void;
   onCardDragStart: (taskId: TaskId) => void;
   onCardDragEnd: () => void;
   onPriorityClick: (taskId: TaskId) => void;
@@ -25,7 +26,7 @@ export default function YearBlock({
   year, items, allTasks, settings, currentYear,
   isDragOver, isInvalid,
   onDragOver, onDragLeave, onDrop,
-  onCardDragStart, onCardDragEnd, onPriorityClick,
+  onCardClick, onCardDragStart, onCardDragEnd, onPriorityClick,
 }: YearBlockProps) {
   const infl = inflatieData(year, settings);
 
@@ -92,9 +93,6 @@ export default function YearBlock({
           items.map(item => {
             const taskObj = item.kind === 'task' ? item.task : item.occurrence.task;
             const isOccurrence = item.kind === 'occurrence';
-            const navigateTo = item.kind === 'task'
-              ? `#/project/${item.task.id}`
-              : `#/project/${item.occurrence.task.id}`;
             const key = item.kind === 'task' ? item.task.id : item.occurrence.virtualId;
             return (
               <TaskCard
@@ -104,8 +102,8 @@ export default function YearBlock({
                 effectiveStatus={item.kind === 'task' ? item.task.status : item.occurrence.status}
                 allTasks={allTasks}
                 settings={settings}
-                navigateTo={navigateTo}
                 draggable={!isOccurrence}
+                onClick={() => onCardClick(taskObj.id)}
                 onDragStart={() => onCardDragStart(taskObj.id)}
                 onDragEnd={onCardDragEnd}
                 onPriorityClick={() => onPriorityClick(taskObj.id)}

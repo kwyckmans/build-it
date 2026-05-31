@@ -12,3 +12,26 @@ dist/
 
 # Claude Code local settings
 .claude/settings.local.json
+
+# Superpowers runtime state
+.superpowers/
+
+# VS Code
+.vscode/
+
+# Cursor
+.cursor/
+
+# Zed
+.zed/
+
+# macOS
+.DS_Store
+.AppleDouble
+.LSOverride
+
+# Windows
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+$RECYCLE.BIN/

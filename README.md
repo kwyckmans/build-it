@@ -1,51 +1,18 @@
 # Huisplanner
 
-Personal home project planner for two people. Tracks projects, maintenance schedules, and completed work with inflation-adjusted cost estimates.
+Personal home project planner for two people. Tracks house projects, maintenance schedules, and completed work with inflation-adjusted cost estimates. Tasks support subtasks, dependencies, recurrence, and a timeline view organised by year.
+
+> **Personal use only.** This project is not intended for distribution, commercial use, or public deployment. It runs on a home server on a trusted local network — there is no authentication.
 
 ## Requirements
 
-- [Bun](https://bun.sh) v1.x
+[Bun](https://bun.sh) v1.x
 
-## Running
-
-```bash
-bun install
-bun dev
-```
-
-Opens on <http://localhost:3000>. To use a different port:
+## Usage
 
 ```bash
-PORT=8080 bun dev
+bun install       # install dependencies
+bun dev           # start dev server at http://localhost:3000
+bun build         # production build (outputs to public/assets/)
+bun test          # run tests
 ```
-
-## Seeding sample data
-
-```bash
-bun run scripts/seed.ts
-```
-
-This overwrites `data/app.json` with sample projects, history, and settings.
-
-## Data storage
-
-All data is stored in `data/app.json`. The server reads and writes this file atomically on every request. There is no database.
-
-## Backing up
-
-Export from the app: **Instellingen → Exporteer data** downloads `app.json`.
-
-To back up manually:
-```bash
-cp data/app.json data/app.backup-$(date +%Y%m%d).json
-```
-
-## Importing data
-
-**Instellingen → Importeer data** — select a previously exported `app.json`. This overwrites all current data.
-
-## Known limitations
-
-- **Last-write-wins on concurrent edits.** If two browsers save the same task simultaneously, one save overwrites the other silently. For a two-person household this is acceptable; coordinate editing by convention.
-- **No authentication.** The server listens on all interfaces — only expose it on a trusted home network.
-- **No undo.** Deleted tasks and history entries are gone immediately. Use Export to take a snapshot before bulk changes.

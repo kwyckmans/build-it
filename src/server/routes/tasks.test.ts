@@ -66,6 +66,12 @@ describe('validateTask', () => {
     expect(validateTask({ estimatedCost: 0 }, [], 'x')).toBeNull();
   });
 
+  test('allows non-multiples-of-100 estimatedCost', () => {
+    expect(validateTask({ estimatedCost: 10 }, [], 'x')).toBeNull();
+    expect(validateTask({ estimatedCost: 50 }, [], 'x')).toBeNull();
+    expect(validateTask({ estimatedCost: 150 }, [], 'x')).toBeNull();
+  });
+
   test('rejects dependsOn with unknown ID', () => {
     const tasks = [makeTask('known')];
     const result = validateTask({ dependsOn: ['unknown'] }, tasks, 'x');

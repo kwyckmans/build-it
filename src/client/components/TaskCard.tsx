@@ -8,8 +8,8 @@ interface TaskCardProps {
   effectiveStatus: string;
   allTasks: Task[];
   settings: Settings;
-  navigateTo: string;
   draggable: boolean;
+  onClick: () => void;
   onDragStart: () => void;
   onDragEnd: () => void;
   onPriorityClick: () => void;
@@ -22,7 +22,7 @@ function depSuffix(status: string): string {
   return '';
 }
 
-export default function TaskCard({ task, year, effectiveStatus, allTasks, settings, navigateTo, draggable, onDragStart, onDragEnd, onPriorityClick }: TaskCardProps) {
+export default function TaskCard({ task, year, effectiveStatus, allTasks, settings, draggable, onClick, onDragStart, onDragEnd, onPriorityClick }: TaskCardProps) {
   const isIdea = effectiveStatus === 'idee';
   const isFaded = effectiveStatus === 'gedaan' || effectiveStatus === 'overgeslagen';
   const infl = inflatieData(year, settings);
@@ -53,7 +53,7 @@ export default function TaskCard({ task, year, effectiveStatus, allTasks, settin
       draggable={draggable}
       onDragStart={e => { e.dataTransfer?.setData('text/plain', task.id); onDragStart(); }}
       onDragEnd={onDragEnd}
-      onClick={() => { window.location.hash = navigateTo; }}
+      onClick={onClick}
     >
       <div class="task-content">
         <strong class="task-title">{task.title}</strong>

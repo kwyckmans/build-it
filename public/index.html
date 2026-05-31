@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="nl">
+<html lang="nl" data-theme="light">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -12,9 +12,12 @@
         --priority-middel: #2d6cdf;
         --priority-laag: #9ca3af;
         --maintenance-color: #f59e0b;
+        --pico-background-color: #f9f8f5;
+        --pico-card-background-color: #ffffff;
       }
 
       nav { display: flex; align-items: center; justify-content: space-between; }
+      nav a[aria-current="page"] { font-weight: bold; }
       nav ul { display: flex; gap: 1.5rem; list-style: none; padding: 0; margin: 0; }
       nav ul li { margin: 0; }
       .nav-brand { font-size: 1.05rem; font-weight: bold; white-space: nowrap; }
@@ -31,7 +34,7 @@
         border-bottom: 1px solid var(--pico-muted-border-color);
         padding-bottom: 0.5rem;
       }
-      .year-header h2 { margin: 0; display: flex; align-items: center; gap: 0.5rem; }
+      .year-header h2 { margin: 0; display: flex; align-items: center; gap: 0.5rem; font-size: 1.75rem; font-weight: 700; letter-spacing: -0.02em; }
       .year-header mark { background: #dcfce7; color: #16a34a; padding: 0.1em 0.45em; border-radius: 3px; font-size: 0.7em; font-weight: normal; }
       .year-stats {
         font-size: 0.85em; opacity: 0.75;
@@ -73,7 +76,7 @@
       .task-list > .task-card:first-child { border-radius: var(--pico-border-radius) var(--pico-border-radius) 0 0; }
       .task-list > .task-card:last-child { border-radius: 0 0 var(--pico-border-radius) var(--pico-border-radius); border-bottom: none; }
       .task-card[style*="--card-accent"] { border-left-color: var(--card-accent); }
-      .task-card:hover { background: var(--pico-secondary-background, #f8f8f8); }
+      .task-card:hover { background: #f5f3f0; }
       .task-card--maintenance::before {
         content: '';
         position: absolute;
@@ -92,9 +95,11 @@
       .task-card--faded { opacity: 0.55; }
 
       .priority-dot {
-        width: 10px; height: 10px; border-radius: 50%;
+        width: 13px; height: 13px; border-radius: 50%;
         flex-shrink: 0; cursor: pointer;
+        transition: box-shadow 0.15s;
       }
+      .priority-dot:hover { box-shadow: 0 0 0 3px rgba(0,0,0,0.12); }
 
       .task-content { flex: 1; min-width: 0; }
       .task-right {
@@ -150,6 +155,22 @@
       .status-badge--gemist {
         background: var(--priority-kritiek);
         color: #fff;
+      }
+      .status-badge--gedaan {
+        background: color-mix(in srgb, #16a34a 12%, transparent);
+        color: #15803d;
+      }
+      .status-badge--grotendeels-klaar {
+        background: color-mix(in srgb, #16a34a 8%, transparent);
+        color: #15803d;
+      }
+      .status-badge--overgeslagen {
+        background: #eeece8;
+        color: #6b7280;
+      }
+      .status-badge--idee {
+        background: #eeece8;
+        color: #9ca3af;
       }
 
       .no-tasks { font-size: 0.9em; opacity: 0.6; font-style: italic; }
@@ -343,9 +364,40 @@
       /* Dependency lines overlay */
       .dep-lines { position: absolute; top: 0; left: 0; width: 100%; pointer-events: none; }
       .task-card--highlighted {
-        border-color: var(--priority-hoog) !important;
-        box-shadow: 0 0 0 3px color-mix(in srgb, var(--priority-hoog) 25%, transparent);
+        background: color-mix(in srgb, var(--priority-hoog) 10%, var(--pico-card-background-color)) !important;
+        border-left-color: var(--priority-hoog) !important;
       }
+
+      .task-drawer-backdrop {
+        position: fixed; inset: 0;
+        background: rgba(0,0,0,0.25);
+        z-index: 199;
+      }
+      .task-drawer {
+        position: fixed;
+        top: 0; right: 0;
+        width: 420px; height: 100dvh;
+        background: var(--pico-card-background-color);
+        box-shadow: -4px 0 24px rgba(0,0,0,0.12);
+        overflow-y: auto;
+        z-index: 200;
+        display: flex; flex-direction: column;
+        padding: 1.25rem;
+        gap: 1rem;
+      }
+      @media (max-width: 480px) { .task-drawer { width: 100%; } }
+      .drawer-header {
+        display: flex; align-items: center; gap: 0.5rem;
+        border-bottom: 1px solid var(--pico-muted-border-color);
+        padding-bottom: 0.75rem;
+      }
+      .drawer-header h2 { flex: 1; margin: 0; font-size: 1rem; font-weight: bold; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+      .drawer-footer {
+        display: flex; gap: 0.5rem; flex-wrap: wrap;
+        border-top: 1px solid var(--pico-muted-border-color);
+        padding-top: 0.75rem; margin-top: auto;
+      }
+      .drawer-footer-danger { margin-left: auto; }
     </style>
   </head>
   <body>

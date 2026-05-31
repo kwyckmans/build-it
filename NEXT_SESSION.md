@@ -2,43 +2,40 @@
 
 ## Done this session
 
-**Phase 4a — Timeline interactions** and **Phase 4b — Dependency lines** are fully complete.
-
-### Phase 4a (completed earlier)
-- Drag cards between years, dep validation on drag
-- New-year drop zone
-- Priority dot always visible, click to cycle
-- Named ID type aliases (TaskId, HistoryEntryId, etc.)
-- CSS: drag-drop targets, priority dot cursor, new-year zone, toast
-
-### Phase 4b — SVG dependency lines (this session)
+**Phase 6 — Settings, Polish, and UX Hardening** is fully complete.
 
 | File | Status |
 |---|---|
-| `public/index.html` | ✅ Renamed `.tijdlijn`→`.timeline`, 40px left gutter, `.dep-lines`, `.task-card--highlighted` |
-| `src/client/components/TaskCard.tsx` | ✅ `data-task-id` on article, `data-dep-for` on dep-ref spans |
-| `src/client/components/DepLines.tsx` | ✅ New: SVG overlay, DOM measurement, staggered rails, ResizeObserver, hover delegation |
-| `src/client/views/Timeline.tsx` | ✅ `containerRef`, `<DepLines>` render, class renamed |
+| `src/client/utils/i18n.ts` | ✅ +13 strings for Phase 6 |
+| `src/client/views/Instellingen.tsx` | ✅ New: settings form, export, import with ConfirmModal |
+| `src/client/app.tsx` | ✅ Instellingen wired, offline banner |
+| `src/client/views/Timeline.tsx` | ✅ Global empty state + CTA when no tasks |
+| `src/client/views/ProjectDetail.tsx` | ✅ Escape navigation, formDirty tracking, unsaved-changes guard |
+| `public/index.html` | ✅ Pico CSS pinned to 2.0.6 |
+| `README.md` | ✅ New: run, seed, backup, known limitations |
 
-- 59/59 tests pass
-- HEAD: f13d2e8
+Notable fixes during review:
+- `window.history.replaceState` (was shadowed by `HistoryEntry[]` state variable)
+- Cancel button in edit form now respects `formDirty` guard (routes through ConfirmModal)
+- Stale "Instellingen opgeslagen." banner now clears on any input change
 
-## What to do next
+- 66/66 tests pass
+- HEAD: 14a6e06
 
-Check `SPEC.md` for remaining phases. Candidates:
-- Phase 5: Settings / Instellingen view
-- Phase 5: Maintenance / Onderhoud view  
-- Phase 5: History tab / Geschiedenis
-- Any remaining TODOs from Phase 3b (subtasks, mark-done improvements)
+## App status
+
+All six phases from SPEC.md are complete. The app is production-ready for home server deployment.
 
 ## Known issues / tech debt
 
 - `dep-ref--bold` applies only to `status === 'gepland'` deps; `bezig` deps get `…` suffix but no bold. Confirm intent.
-- `gemist` occurrences render at full opacity — decide if they need distinct styling (amber tint, strikethrough).
-- `⚠ drukke planning` and `+X% inflatie` strings in `YearBlock.tsx` are not routed through `ui` (i18n). Minor inconsistency.
-- DepLines stagger formula `8 + idx * 7` will overflow the 40px gutter at 5+ simultaneous cross-year deps (personal planner, unlikely in practice).
-- `#/tijdlijn` hash route still uses Dutch identifier (out of scope for 4b per spec; touches nav, ProjectDetail, YearBlock).
+- `gemist` occurrences render at full opacity — decide if they need distinct styling.
+- `⚠ drukke planning` and `+X% inflatie` strings in `YearBlock.tsx` not through `ui` i18n.
+- `#/tijdlijn` hash route identifier is Dutch (touches nav, ProjectDetail, YearBlock — cross-cutting).
 - `tijdlijnHorizon` / `inflatiePercentage` on `Settings` type still Dutch (data migration required to rename).
+- Several inline Dutch strings in `Geschiedenis.tsx`, `Onderhoud.tsx`, `Instellingen.tsx` not routed through `ui` — minor inconsistency, same pattern as YearBlock.tsx.
+- DepLines stagger formula `8 + idx * 7` will overflow 40px gutter at 5+ simultaneous cross-year deps (unlikely in practice).
+- `beforeunload` handler does not set `e.returnValue = ''` — fine for modern Chrome/Firefox but some older browsers may not show the native confirmation dialog.
 
 ## How to start
 
@@ -46,5 +43,3 @@ Check `SPEC.md` for remaining phases. Candidates:
 bun run scripts/seed.ts   # ensure data/app.json is populated
 bun dev                    # server + bundler on http://localhost:3000
 ```
-
-Read `SPEC.md` for next phase scope before starting.

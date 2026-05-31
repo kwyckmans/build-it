@@ -5,6 +5,7 @@ import { expandRecurring } from '../utils/recurrence';
 import { ui } from '../utils/i18n';
 import YearBlock from '../components/YearBlock';
 import DepLines from '../components/DepLines';
+import TaskDrawer from '../components/TaskDrawer';
 
 const PRIORITY_ORDER = ['kritiek', 'hoog', 'middel', 'laag'] as const;
 
@@ -113,6 +114,7 @@ export default function Timeline() {
   const [dragInvalidYear, setDragInvalidYear] = useState<number | null>(null);
   const [newYearDragOver, setNewYearDragOver] = useState(false);
   const [toast, setToast] = useState<string | null>(null);
+  const [editingTaskId, setEditingTaskId] = useState<TaskId | null>(null);
 
   useEffect(() => {
     Promise.all([
@@ -217,40 +219,59 @@ export default function Timeline() {
   }
 
   return (
-    <div class="timeline" ref={containerRef}>
-      <Legend settings={settings} />
-      <DepLines tasks={tasks} containerRef={containerRef} />
-      {years.map(year => (
-        <YearBlock
-          key={year}
-          year={year}
-          items={buildYearItems(year, tasks, occurrences)}
-          allTasks={tasks}
-          settings={settings}
-          currentYear={currentYear}
-          isDragOver={dragOverYear === year}
-          isInvalid={dragInvalidYear === year}
-          onDragOver={() => setDragOverYear(year)}
-          onDragLeave={() => setDragOverYear(null)}
-          onDrop={() => void handleDrop(year)}
-          onCardDragStart={handleDragStart}
-          onCardDragEnd={handleDragEnd}
-          onPriorityClick={taskId => void handlePriorityClick(taskId)}
-        />
-      ))}
-      <div
-        class={`new-year-dropzone${newYearDragOver ? ' new-year-dropzone--drag-over' : ''}`}
-        onDragOver={e => { e.preventDefault(); setNewYearDragOver(true); }}
-        onDragLeave={e => {
-          if (!(e.relatedTarget instanceof Node) || !e.currentTarget.contains(e.relatedTarget)) {
-            setNewYearDragOver(false);
-          }
-        }}
-        onDrop={e => { e.preventDefault(); setNewYearDragOver(false); void handleDrop(maxYear + 1); }}
-      >
-        Versleep hier voor {maxYear + 1}
+    <>
+      <div class="timeline" ref={containerRef}>
+        <Legend settings={settings} />
+        <DepLines tasks={tasks} containerRef={containerRef} />
+        {years.map(year => (
+          <YearBlock
+            key={year}
+            year={year}
+            items={buildYearItems(year, tasks, occurrences)}
+            allTasks={tasks}
+            settings={settings}
+            currentYear={currentYear}
+            isDragOver={dragOverYear === year}
+            isInvalid={dragInvalidYear === year}
+            onDragOver={() => setDragOverYear(year)}
+            onDragLeave={() => setDragOverYear(null)}
+            onDrop={() => void handleDrop(year)}
+            onCardDragStart={handleDragStart}
+            onCardDragEnd={handleDragEnd}
+            onPriorityClick={taskId => void handlePriorityClick(taskId)}
+            onCardClick={(id) => setEditingTaskId(id)}
+          />
+        ))}
+        <div
+          class={`new-year-dropzone${newYearDragOver ? ' new-year-dropzone--drag-over' : ''}`}
+          onDragOver={e => { e.preventDefault(); setNewYearDragOver(true); }}
+          onDragLeave={e => {
+            if (!(e.relatedTarget instanceof Node) || !e.currentTarget.contains(e.relatedTarget)) {
+              setNewYearDragOver(false);
+            }
+          }}
+          onDrop={e => { e.preventDefault(); setNewYearDragOver(false); void handleDrop(maxYear + 1); }}
+        >
+          Versleep hier voor {maxYear + 1}
+        </div>
+        {toast && <div class="drag-toast" role="alert">{toast}</div>}
       </div>
-      {toast && <div class="drag-toast" role="alert">{toast}</div>}
-    </div>
+      {editingTaskId && (
+        <TaskDrawer
+          key={editingTaskId}
+          taskId={editingTaskId}
+          allTasks={tasks}
+          onClose={() => setEditingTaskId(null)}
+          onSaved={(updated) => {
+            setTasks(prev => prev.map(t => t.id === updated.id ? updated : t));
+            setEditingTaskId(null);
+          }}
+          onDeleted={(id) => {
+            setTasks(prev => prev.filter(t => t.id !== id));
+            setEditingTaskId(null);
+          }}
+        />
+      )}
+    </>
   );
 }
